@@ -1316,6 +1316,61 @@
       font-size: .68rem;
     }
     .sales-ops-tabs button.active .n { background: rgba(255,255,255,.2); }
+    .sm-panel { margin-top: 12px; }
+    .sm-grid-2 {
+      display: grid; grid-template-columns: 1.4fr .9fr; gap: 12px; align-items: start;
+    }
+    @media (max-width: 980px) { .sm-grid-2 { grid-template-columns: 1fr; } }
+    .sm-card {
+      border: 1px solid var(--line); border-radius: 16px; background: #fff;
+      padding: 12px 14px;
+    }
+    .sm-card h3 { margin: 0 0 4px; font-size: 1rem; }
+    .sm-card .hint { font-size: .72rem; color: var(--muted); margin-bottom: 10px; }
+    .sm-table-wrap { width: 100%; overflow-x: auto; }
+    .sm-table-wrap table { width: 100%; min-width: 860px; border-collapse: collapse; }
+    .sm-table-wrap th, .sm-table-wrap td {
+      text-align: left; padding: 8px 10px; border-bottom: 1px solid #f1f5f9;
+      font-size: .78rem; vertical-align: middle;
+    }
+    .sm-table-wrap th { font-size: .68rem; color: var(--muted); font-weight: 800; }
+    .sm-table-wrap tr.is-clickable { cursor: pointer; }
+    .sm-table-wrap tr.is-clickable:hover { background: #f8f7ff; }
+    .sm-table-wrap tr.is-selected { background: #efeefe; }
+    .sm-status {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: .68rem; font-weight: 800; border-radius: 999px; padding: 3px 8px;
+    }
+    .sm-status.ok { color: #15803d; background: #dcfce7; }
+    .sm-status.warn { color: #a16207; background: #fef9c3; }
+    .sm-status.bad { color: #9f1239; background: #ffe4e6; }
+    .sm-status.muted { color: var(--muted); background: #f1f5f9; }
+    .sm-action-list { display: flex; flex-direction: column; gap: 0; }
+    .sm-action-row {
+      display: grid; grid-template-columns: 1.3fr .7fr .6fr auto; gap: 8px; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: .78rem;
+    }
+    .sm-action-row:last-child { border-bottom: 0; }
+    .sm-mini-bars { display: grid; gap: 10px; }
+    .sm-mini-bar { display: grid; grid-template-columns: 64px 1fr 52px; gap: 8px; align-items: center; font-size: .75rem; }
+    .sm-mini-bar .track { height: 8px; background: #ebe6f4; border-radius: 999px; overflow: hidden; }
+    .sm-mini-bar .track > i { display: block; height: 100%; background: linear-gradient(90deg, #8b6fff, #6b46fe); border-radius: 999px; }
+    .sm-detail-kpis {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0;
+    }
+    .sm-detail-kpis .ka {
+      border: 1px solid #efeefe; border-radius: 12px; padding: 8px 10px; background: #fbfaff;
+    }
+    .sm-detail-kpis .ka .lbl { font-size: .68rem; font-weight: 700; color: var(--muted); }
+    .sm-detail-kpis .ka .val { font-size: .95rem; font-weight: 800; margin-top: 2px; }
+    .sm-trend-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px;
+    }
+    .sm-trend-card {
+      border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 10px 12px;
+    }
+    .sm-trend-card .name { font-weight: 800; font-size: .85rem; }
+    .sm-trend-svg { width: 100%; height: 72px; margin-top: 6px; }
     .sales-ops-panel {
       border: 1px solid var(--line); border-radius: 16px; background: #fff;
       padding: 12px 14px; margin-bottom: 14px;
@@ -4152,6 +4207,7 @@
       </div>
       <nav class="nav-pills" id="navPills">
         <button data-view="dashboard" class="active"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/></svg></span><span class="nav-label">Dashboard</span></button>
+        <button data-view="salesmgmt"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-6"/><path d="M3 19h18"/></svg></span><span class="nav-label">Sales Management</span></button>
         <div class="nav-group" id="navCaseGroup">
           <button type="button" data-view="board" data-case-mode="folder" class="nav-group-parent"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5.5" height="16" rx="1.5"/><rect x="9.25" y="4" width="5.5" height="11" rx="1.5"/><rect x="15.5" y="4" width="5.5" height="14" rx="1.5"/></svg></span><span class="nav-label">Case Management</span></button>
           <div class="nav-sub" id="navCaseSub">
@@ -4503,6 +4559,52 @@
           <div class="dash-module-body" id="dashChartFunnel"></div>
         </div>
       </div>
+    </section>
+
+    <!-- SALES MANAGEMENT -->
+    <section id="view-salesmgmt" class="hidden">
+      <div class="page-head" style="margin-bottom:10px">
+        <div>
+          <div class="eyebrow">Sales Ops</div>
+          <h1 style="margin:0;font-size:1.35rem">Sales Management</h1>
+          <p class="muted page-head-sub">管人、目標、落後同要跟進行動 — 同 Dashboard 總覽分開</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="btn btn-ghost btn-sm" id="btnSmRefresh">重新整理</button>
+          <button type="button" class="btn btn-teal btn-sm" id="btnSmExportWeek">匯出週報 CSV</button>
+        </div>
+      </div>
+      <div class="dash-period" style="margin-bottom:10px;align-items:center">
+        <div class="seg" id="smPeriodSeg" role="tablist" aria-label="期間">
+          <button type="button" data-sm-period="month" class="active">本月</button>
+          <button type="button" data-sm-period="last">上月</button>
+          <button type="button" data-sm-period="quarter">本季</button>
+          <button type="button" data-sm-period="6">過去 6 個月</button>
+        </div>
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:.68rem;font-weight:700;color:var(--muted)">
+          Team
+          <select id="smTeamFilter" style="border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;font-size:.8rem;min-width:140px">
+            <option value="all">全部 Team</option>
+          </select>
+        </label>
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:.68rem;font-weight:700;color:var(--muted)">
+          Sales
+          <select id="smSalesFilter" style="border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;font-size:.8rem;min-width:140px">
+            <option value="all">全部 Sales</option>
+          </select>
+        </label>
+      </div>
+      <div class="sales-ops-tabs" id="smTabs" role="tablist" aria-label="Sales Management 分頁">
+        <button type="button" role="tab" data-sm-tab="overview" class="active">總覽</button>
+        <button type="button" role="tab" data-sm-tab="teams">Team 對比</button>
+        <button type="button" role="tab" data-sm-tab="trends">趨勢</button>
+        <button type="button" role="tab" data-sm-tab="week">週報</button>
+      </div>
+      <div id="smStats" class="grid-stats" style="margin-top:12px"></div>
+      <div id="smPanelOverview" class="sm-panel"></div>
+      <div id="smPanelTeams" class="sm-panel hidden"></div>
+      <div id="smPanelTrends" class="sm-panel hidden"></div>
+      <div id="smPanelWeek" class="sm-panel hidden"></div>
     </section>
 
     <!-- BOARD -->
@@ -6910,6 +7012,7 @@
       home: "Dashboard",
       portal: "手機 Portal",
       dashboard: "Dashboard",
+      salesmgmt: "Sales Management",
       board: "Case Management · 文件夾",
       cases: "Case Management · 列表",
       agenda: "銷售員會議及 Case 跟進",
@@ -6919,6 +7022,13 @@
       marketing: "市場推廣",
       logs: "Log History",
     };
+    let smPeriod = localStorage.getItem("crm_sm_period") || "month"; // month | last | quarter | 6
+    let smTab = localStorage.getItem("crm_sm_tab") || "overview"; // overview | teams | trends | week
+    let smTeamFilter = localStorage.getItem("crm_sm_team") || "all";
+    let smSalesFilter = localStorage.getItem("crm_sm_sales") || "all";
+    let smSelectedSales = localStorage.getItem("crm_sm_selected") || "";
+    let smSortKey = localStorage.getItem("crm_sm_sort") || "pct";
+    let smSortDir = localStorage.getItem("crm_sm_sort_dir") || "asc";
     const POTENTIAL_LEVELS = ["High", "Mid", "Low"];
     function normalizePotential(v) {
       const s = String(v || "").trim();
@@ -7233,7 +7343,7 @@
         showView("mgmt");
         return;
       }
-      const allowed = ["portal", "dashboard", "board", "cases", "agenda", "potential", "settings", "marketing", "logs"];
+      const allowed = ["portal", "dashboard", "salesmgmt", "board", "cases", "agenda", "potential", "settings", "marketing", "logs"];
       showView(allowed.includes(route) ? route : "dashboard");
     }
     function maybeShowCustomDomainBanner() {
@@ -7255,8 +7365,9 @@
         caseMgmtMode = viewToCaseMode(name);
         localStorage.setItem("crm_case_mgmt_mode", caseMgmtMode);
       }
-      ["home", "portal", "dashboard", "board", "cases", "agenda", "potential", "mgmt", "settings", "marketing", "logs"].forEach((v) => {
-        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== name);
+      ["home", "portal", "dashboard", "salesmgmt", "board", "cases", "agenda", "potential", "mgmt", "settings", "marketing", "logs"].forEach((v) => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle("hidden", v !== name);
       });
       document.body.classList.toggle("mode-board", name === "board");
       document.querySelectorAll("#navPills > button[data-view]").forEach((b) => b.classList.toggle("active", b.dataset.view === name));
@@ -7281,6 +7392,7 @@
         else titleEl.textContent = VIEW_TITLES[name] || "Achiever";
       }
       if (name === "dashboard") renderDashboard();
+      if (name === "salesmgmt") renderSalesManagement();
       if (name === "board") renderBoard();
       if (name === "cases") renderCasesTable();
       if (name === "portal") initPortal();
@@ -10079,6 +10191,671 @@
           if (id) openDrawer(id);
         };
       });
+    }
+
+    function getSmPeriodRange() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth();
+      if (smPeriod === "last") {
+        const from = new Date(y, m - 1, 1);
+        const to = endOfDay(new Date(y, m, 0));
+        return { from, to, title: `${from.getFullYear()}年${from.getMonth() + 1}月（上月）`, months: listYearMonths(from.getFullYear()).filter((x) => x.key === monthKeyFromDate(from)) };
+      }
+      if (smPeriod === "quarter") {
+        const q = Math.floor(m / 3);
+        const from = new Date(y, q * 3, 1);
+        const to = endOfDay(new Date(y, q * 3 + 3, 0));
+        const months = listYearMonths(y).filter((x) => {
+          const mm = Number(x.key.slice(5, 7)) - 1;
+          return mm >= q * 3 && mm < q * 3 + 3;
+        });
+        return { from, to, title: `${y} Q${q + 1}`, months };
+      }
+      if (smPeriod === "6") {
+        const from = new Date(y, m - 5, 1);
+        const to = endOfDay(new Date(y, m + 1, 0));
+        const months = [];
+        for (let i = 5; i >= 0; i--) {
+          const d = new Date(y, m - i, 1);
+          months.push(...listYearMonths(d.getFullYear()).filter((x) => x.key === monthKeyFromDate(d)));
+        }
+        return { from, to, title: "過去 6 個月", months };
+      }
+      const from = new Date(y, m, 1);
+      const to = endOfDay(new Date(y, m + 1, 0));
+      return { from, to, title: `${y}年${m + 1}月（本月）`, months: listYearMonths(y).filter((x) => x.key === currentMonthKey()) };
+    }
+
+    function smScopedSalesNames() {
+      let names = scopedSalesNames();
+      if (smTeamFilter && smTeamFilter !== "all") {
+        const roster = new Set(teamRosterNames(smTeamFilter));
+        names = names.filter((n) => roster.has(n));
+      }
+      if (smSalesFilter && smSalesFilter !== "all") {
+        names = names.filter((n) => n === smSalesFilter);
+      }
+      return names;
+    }
+
+    function smTeamLabelForSales(name) {
+      const team = findTeamBySalesName(name);
+      return team ? `${team.leader} Team` : "未編隊";
+    }
+
+    function buildSmSalesRows(range) {
+      const monthKeys = (range.months || []).map((m) => m.key);
+      const monthsN = Math.max(1, monthKeys.length);
+      return smScopedSalesNames().map((name) => {
+        const plan = getSalesPlan(name);
+        const kpi = plan.kpi || DEFAULT_SALES_KPI;
+        const closedAmt = salesClosedAmountInRange(name, range.from, range.to);
+        const targetAmt = salesClosingTargetSum(name, monthKeys);
+        const meetN = salesMeetCountInRange(name, range.from, range.to);
+        const qualN = salesQualifyCountInRange(name, range.from, range.to);
+        const closeN = salesClosedCountInRange(name, range.from, range.to);
+        const meetT = (Number(kpi.meetTarget) || 0) * monthsN;
+        const qualT = (Number(kpi.qualifyTarget) || 0) * monthsN;
+        const closeT = (Number(kpi.closeCountTarget) || 0) * monthsN;
+        const pct = attainPct(closedAmt, targetAmt);
+        const staleN = buildStaleCaseRowsForSales(name).length;
+        const overdueCases = scopedCases(cases).filter((c) =>
+          normalizeCompanySales(c.companySales) === name && isFollowUpOverdue(c)
+        ).length;
+        const openCases = scopedCases(cases).filter((c) =>
+          normalizeCompanySales(c.companySales) === name && c.stage !== "closed" && !isDq(c)
+        );
+        const pipelineAmt = openCases.reduce((s, c) => s + (Number(c.amount) || 0), 0);
+        const noTarget = !targetAmt;
+        let status = "ok";
+        if (noTarget) status = "muted";
+        else if (pct < 60 || overdueCases > 0 || staleN >= 3) status = "bad";
+        else if (pct < 100 || staleN > 0) status = "warn";
+        return {
+          name,
+          team: smTeamLabelForSales(name),
+          teamLeader: findTeamBySalesName(name)?.leader || "",
+          closedAmt,
+          targetAmt,
+          pct,
+          meetN,
+          meetT,
+          qualN,
+          qualT,
+          closeN,
+          closeT,
+          pipelineAmt,
+          staleN,
+          overdueN: overdueCases,
+          noFollowN: openCases.filter((c) => !c.nextFollowUpAt).length,
+          status,
+          noTarget,
+        };
+      });
+    }
+
+    function smStatusHtml(row) {
+      if (row.status === "ok") return `<span class="sm-status ok">達標</span>`;
+      if (row.status === "warn") return `<span class="sm-status warn">留意</span>`;
+      if (row.status === "bad") return `<span class="sm-status bad">落後</span>`;
+      return `<span class="sm-status muted">未設目標</span>`;
+    }
+
+    function sortSmRows(rows) {
+      const dir = smSortDir === "desc" ? -1 : 1;
+      const key = smSortKey || "pct";
+      return [...rows].sort((a, b) => {
+        const av = a[key];
+        const bv = b[key];
+        if (typeof av === "string" || typeof bv === "string") {
+          return String(av || "").localeCompare(String(bv || ""), "zh-Hant") * dir;
+        }
+        return ((Number(av) || 0) - (Number(bv) || 0)) * dir;
+      });
+    }
+
+    function syncSmFiltersUi() {
+      document.querySelectorAll("#smPeriodSeg [data-sm-period]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.smPeriod === smPeriod);
+        b.onclick = () => {
+          smPeriod = b.dataset.smPeriod || "month";
+          localStorage.setItem("crm_sm_period", smPeriod);
+          renderSalesManagement();
+        };
+      });
+      document.querySelectorAll("#smTabs [data-sm-tab]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.smTab === smTab);
+        b.onclick = () => {
+          smTab = b.dataset.smTab || "overview";
+          localStorage.setItem("crm_sm_tab", smTab);
+          renderSalesManagement();
+        };
+      });
+      const teamSel = document.getElementById("smTeamFilter");
+      const salesSel = document.getElementById("smSalesFilter");
+      const teams = getSalesTeams();
+      if (teamSel) {
+        const cur = smTeamFilter;
+        teamSel.innerHTML = `<option value="all">全部 Team</option>` + teams.map((t) =>
+          `<option value="${escapeAttr(t.leader)}" ${t.leader === cur ? "selected" : ""}>${escapeHtml(t.leader)} Team</option>`
+        ).join("");
+        teamSel.onchange = () => {
+          smTeamFilter = teamSel.value || "all";
+          localStorage.setItem("crm_sm_team", smTeamFilter);
+          if (smSalesFilter !== "all" && !smScopedSalesNames().includes(smSalesFilter)) {
+            smSalesFilter = "all";
+            localStorage.setItem("crm_sm_sales", "all");
+          }
+          renderSalesManagement();
+        };
+      }
+      if (salesSel) {
+        const names = scopedSalesNames().filter((n) => {
+          if (smTeamFilter === "all") return true;
+          return teamRosterNames(smTeamFilter).includes(n);
+        });
+        salesSel.innerHTML = `<option value="all">全部 Sales</option>` + names.map((n) =>
+          `<option value="${escapeAttr(n)}" ${n === smSalesFilter ? "selected" : ""}>${escapeHtml(n)}</option>`
+        ).join("");
+        salesSel.onchange = () => {
+          smSalesFilter = salesSel.value || "all";
+          localStorage.setItem("crm_sm_sales", smSalesFilter);
+          renderSalesManagement();
+        };
+      }
+      document.getElementById("btnSmRefresh")?.addEventListener("click", () => {
+        renderSalesManagement();
+        toast("已重新整理 Sales Management");
+      }, { once: true });
+      document.getElementById("btnSmExportWeek")?.addEventListener("click", () => {
+        exportSmWeeklyCsv();
+      }, { once: true });
+    }
+
+    function renderSmStats(rows, range) {
+      const root = document.getElementById("smStats");
+      if (!root) return;
+      const closed = rows.reduce((s, r) => s + r.closedAmt, 0);
+      const target = rows.reduce((s, r) => s + r.targetAmt, 0);
+      const pct = attainPct(closed, target);
+      const overdue = rows.reduce((s, r) => s + r.overdueN, 0);
+      const stale = rows.reduce((s, r) => s + r.staleN, 0);
+      const behind = rows.filter((r) => r.status === "bad" || r.status === "warn").length;
+      const meet = rows.reduce((s, r) => s + r.meetN, 0);
+      const meetT = rows.reduce((s, r) => s + r.meetT, 0);
+      root.innerHTML = [
+        renderStatCard({ label: "Closing 達成", value: target ? `${pct}%` : "—", sub: `${money(closed)} / ${money(target)} · ${range.title}`, tone: !target ? "purple" : (pct >= 100 ? "mint" : (pct < 60 ? "orange" : "purple")), icon: "chart" }),
+        renderStatCard({ label: "會面", value: `${meet}`, sub: meetT ? `目標 ${meetT} · ${attainPct(meet, meetT)}%` : "未設會面目標", tone: "mint", icon: "meet" }),
+        renderStatCard({ label: "逾期跟進", value: overdue, sub: overdue ? "需盡快跟進" : "暫無逾期", tone: overdue ? "orange" : "mint", icon: "clock" }),
+        renderStatCard({ label: "停滯個案", value: stale, sub: `超過 ${getCardStaleDays()} 日無進度`, tone: stale ? "orange" : "mint", icon: "follow" }),
+        renderStatCard({ label: "需留意 Sales", value: behind, sub: `${rows.length} 位範圍內`, tone: behind ? "orange" : "mint", icon: "people" }),
+        renderStatCard({ label: "Pipeline", value: money(rows.reduce((s, r) => s + r.pipelineAmt, 0)), sub: "進行中案件金額", tone: "purple", icon: "money" }),
+      ].join("");
+    }
+
+    function renderSmSalesTable(rows) {
+      const sorted = sortSmRows(rows);
+      if (!sorted.length) return `<div class="sm-card"><div class="breakdown-empty">呢個篩選範圍暫無 Sales</div></div>`;
+      const headBtn = (key, label) => {
+        const mark = smSortKey === key ? (smSortDir === "asc" ? " ↑" : " ↓") : "";
+        return `<th><button type="button" class="btn btn-ghost btn-sm" data-sm-sort="${escapeAttr(key)}" style="padding:0;border:0;background:transparent;font:inherit;color:inherit;cursor:pointer">${escapeHtml(label)}${mark}</button></th>`;
+      };
+      return `<div class="sm-card">
+        <h3>Sales 對照表</h3>
+        <div class="hint">${escapeHtml(getSmPeriodRange().title)} · 撳表頭排序 · 撳列睇個人詳情</div>
+        <div class="sm-table-wrap"><table>
+          <thead><tr>
+            ${headBtn("name", "Sales")}
+            ${headBtn("team", "Team")}
+            ${headBtn("closedAmt", "Closing $")}
+            ${headBtn("targetAmt", "目標")}
+            ${headBtn("pct", "達成率")}
+            ${headBtn("meetN", "會面")}
+            ${headBtn("qualN", "Qualified")}
+            ${headBtn("closeN", "簽單")}
+            ${headBtn("pipelineAmt", "Pipeline")}
+            ${headBtn("overdueN", "逾期")}
+            ${headBtn("staleN", "停滯")}
+            <th>狀態</th>
+          </tr></thead>
+          <tbody>
+            ${sorted.map((r) => {
+              const selected = r.name === smSelectedSales ? " is-selected" : "";
+              const pctColor = !r.targetAmt ? "var(--muted)" : (r.pct >= 100 ? "#15803d" : (r.pct < 60 ? "#9f1239" : "var(--ink)"));
+              return `<tr class="is-clickable${selected}" data-sm-row="${escapeAttr(r.name)}">
+                <td><strong>${escapeHtml(r.name)}</strong></td>
+                <td>${escapeHtml(r.team)}</td>
+                <td><strong>${money(r.closedAmt)}</strong></td>
+                <td>${r.targetAmt ? money(r.targetAmt) : '<span class="muted">未設</span>'}</td>
+                <td style="font-weight:800;color:${pctColor}">${r.targetAmt ? r.pct + "%" : "—"}</td>
+                <td>${r.meetN}${r.meetT ? ` / ${r.meetT}` : ""}</td>
+                <td>${r.qualN}${r.qualT ? ` / ${r.qualT}` : ""}</td>
+                <td>${r.closeN}${r.closeT ? ` / ${r.closeT}` : ""}</td>
+                <td>${money(r.pipelineAmt)}</td>
+                <td style="font-weight:700;color:${r.overdueN ? "#9f1239" : "inherit"}">${r.overdueN}</td>
+                <td style="font-weight:700;color:${r.staleN ? "#9f1239" : "inherit"}">${r.staleN}</td>
+                <td>${smStatusHtml(r)}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table></div>
+      </div>`;
+    }
+
+    function renderSmActionLists(rows) {
+      const overdueItems = getOverdueFollowUpItems().filter((it) => {
+        if (smSalesFilter !== "all") return (it.companySales || []).includes(smSalesFilter);
+        if (smTeamFilter !== "all") {
+          const roster = new Set(teamRosterNames(smTeamFilter));
+          return (it.companySales || []).some((n) => roster.has(n));
+        }
+        const allowed = new Set(smScopedSalesNames());
+        return (it.companySales || []).some((n) => allowed.has(n) || n === "未指派");
+      }).slice(0, 12);
+
+      const staleRows = [];
+      for (const name of smScopedSalesNames()) {
+        for (const r of buildStaleCaseRowsForSales(name).slice(0, 8)) {
+          staleRows.push({ ...r, sales: name });
+        }
+      }
+      staleRows.sort((a, b) => (b.idleDays || 0) - (a.idleDays || 0));
+      const staleTop = staleRows.slice(0, 12);
+
+      const behind = rows.filter((r) => r.status === "bad" || r.noTarget || r.pct < 100).slice(0, 8);
+      const noFollow = [];
+      for (const name of smScopedSalesNames()) {
+        scopedCases(cases).filter((c) =>
+          normalizeCompanySales(c.companySales) === name && c.stage !== "closed" && !isDq(c) && !c.nextFollowUpAt
+        ).slice(0, 5).forEach((c) => noFollow.push({ case: c, sales: name }));
+      }
+
+      const overdueHtml = overdueItems.length
+        ? overdueItems.map((it) => `<div class="sm-action-row">
+            <div><strong>${escapeHtml(it.name)}</strong><div class="muted" style="font-size:.68rem">${escapeHtml((it.companySales || []).join(" · "))}</div></div>
+            <div>跟進日 ${escapeHtml(it.nextFollowUp || "—")}</div>
+            <div>${it.caseCount} 宗</div>
+            <button type="button" class="btn btn-ghost btn-sm" data-sm-open="${escapeAttr(it.primaryCaseId || "")}">詳情</button>
+          </div>`).join("")
+        : `<div class="mgmt-alert ok">✓ 暫無逾期跟進</div>`;
+
+      const staleHtml = staleTop.length
+        ? staleTop.map((r) => {
+          const c = r.case;
+          return `<div class="sm-action-row">
+            <div><strong>${escapeHtml(c.customer || c.company || c.id)}</strong><div class="muted" style="font-size:.68rem">${escapeHtml(r.sales)}</div></div>
+            <div>閒置 ${r.idleDays != null ? r.idleDays + " 日" : "—"}</div>
+            <div>${escapeHtml(c.stage || "—")}</div>
+            <button type="button" class="btn btn-ghost btn-sm" data-sm-open="${escapeAttr(c.id)}">詳情</button>
+          </div>`;
+        }).join("")
+        : `<div class="mgmt-alert ok">✓ 暫無停滯個案</div>`;
+
+      const behindHtml = behind.length
+        ? behind.map((r) => `<div class="sm-action-row">
+            <div><strong>${escapeHtml(r.name)}</strong><div class="muted" style="font-size:.68rem">${escapeHtml(r.team)}</div></div>
+            <div>${r.targetAmt ? r.pct + "% 達成" : "未設目標"}</div>
+            <div>停滯 ${r.staleN}</div>
+            <button type="button" class="btn btn-ghost btn-sm" data-sm-pick="${escapeAttr(r.name)}">睇詳情</button>
+          </div>`).join("")
+        : `<div class="mgmt-alert ok">✓ 全員達標或暫無需留意</div>`;
+
+      const noFollowHtml = noFollow.length
+        ? noFollow.slice(0, 10).map((r) => `<div class="sm-action-row">
+            <div><strong>${escapeHtml(r.case.customer || r.case.company || r.case.id)}</strong><div class="muted" style="font-size:.68rem">${escapeHtml(r.sales)}</div></div>
+            <div>未設下次跟進</div>
+            <div>${escapeHtml(r.case.stage || "—")}</div>
+            <button type="button" class="btn btn-ghost btn-sm" data-sm-open="${escapeAttr(r.case.id)}">詳情</button>
+          </div>`).join("")
+        : `<div class="mgmt-alert ok">✓ 進行中案件都有跟進日</div>`;
+
+      return `<div class="sm-grid-2" style="margin-top:12px">
+        <div class="sm-card">
+          <h3>逾期跟進</h3>
+          <div class="hint">超過下次跟進日期仍未更新</div>
+          <div class="sm-action-list">${overdueHtml}</div>
+        </div>
+        <div class="sm-card">
+          <h3>停滯個案</h3>
+          <div class="hint">超過 ${getCardStaleDays()} 日無進度 · 看板會紅燈閃爍</div>
+          <div class="sm-action-list">${staleHtml}</div>
+        </div>
+        <div class="sm-card">
+          <h3>未達標／未設目標 Sales</h3>
+          <div class="hint">按達成率同狀態排列</div>
+          <div class="sm-action-list">${behindHtml}</div>
+        </div>
+        <div class="sm-card">
+          <h3>未設下次跟進日</h3>
+          <div class="hint">進行中案件缺少跟進日期</div>
+          <div class="sm-action-list">${noFollowHtml}</div>
+        </div>
+      </div>`;
+    }
+
+    function renderSmPersonDetail(rows, range) {
+      if (!smSelectedSales || !rows.some((r) => r.name === smSelectedSales)) {
+        smSelectedSales = rows[0]?.name || "";
+        if (smSelectedSales) localStorage.setItem("crm_sm_selected", smSelectedSales);
+      }
+      const row = rows.find((r) => r.name === smSelectedSales);
+      if (!row) return `<div class="sm-card" style="margin-top:12px"><div class="breakdown-empty">揀一位 Sales 睇個人詳情</div></div>`;
+      const monthKeys = (range.months || []).map((m) => m.key);
+      const sparkMonths = [];
+      const now = new Date();
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const meta = listYearMonths(d.getFullYear()).find((x) => x.key === monthKeyFromDate(d));
+        if (!meta) continue;
+        sparkMonths.push({
+          key: meta.key,
+          label: meta.label.replace(/^\d{4}年/, ""),
+          closed: salesClosedAmountInRange(row.name, meta.start, meta.end),
+          target: salesClosingTargetSum(row.name, [meta.key]),
+        });
+      }
+      const maxMoney = Math.max(1, ...sparkMonths.flatMap((m) => [m.closed, m.target]));
+      const bars = sparkMonths.map((m) => {
+        const p = attainPct(m.closed, m.target);
+        return `<div class="sm-mini-bar" title="${escapeAttr(m.label)}">
+          <span>${escapeHtml(m.label)}</span>
+          <div class="track"><i style="width:${Math.min(100, (m.closed / maxMoney) * 100)}%"></i></div>
+          <span style="font-weight:800;color:${!m.target ? "var(--muted)" : (p >= 100 ? "#15803d" : (p < 60 ? "#9f1239" : "inherit"))}">${m.target ? p + "%" : "—"}</span>
+        </div>`;
+      }).join("");
+
+      return `<div class="sm-card" style="margin-top:12px" id="smPersonDetail">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:end">
+          <div>
+            <div class="eyebrow">${escapeHtml(row.team)}</div>
+            <h3 style="margin:2px 0 0">${escapeHtml(row.name)}</h3>
+            <div class="hint">${escapeHtml(range.title)} · Pipeline ${money(row.pipelineAmt)}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${smStatusHtml(row)}
+            <button type="button" class="btn btn-ghost btn-sm" data-sm-goto-kpi="${escapeAttr(row.name)}">開 KPI 設定</button>
+          </div>
+        </div>
+        <div class="sm-detail-kpis">
+          <div class="ka"><div class="lbl">Closing $</div><div class="val">${money(row.closedAmt)} / ${money(row.targetAmt)}</div></div>
+          <div class="ka"><div class="lbl">達成率</div><div class="val">${row.targetAmt ? row.pct + "%" : "未設目標"}</div></div>
+          <div class="ka"><div class="lbl">會面</div><div class="val">${row.meetN} / ${row.meetT || 0}</div></div>
+          <div class="ka"><div class="lbl">Qualified</div><div class="val">${row.qualN} / ${row.qualT || 0}</div></div>
+          <div class="ka"><div class="lbl">簽單宗數</div><div class="val">${row.closeN} / ${row.closeT || 0}</div></div>
+          <div class="ka"><div class="lbl">逾期／停滯</div><div class="val">${row.overdueN} / ${row.staleN}</div></div>
+        </div>
+        <div class="eyebrow" style="margin-bottom:6px">近 6 個月 Closing 達成</div>
+        <div class="sm-mini-bars">${bars}</div>
+      </div>`;
+    }
+
+    function renderSmTeamsPanel(range) {
+      const teams = getSalesTeams();
+      const monthKeys = (range.months || []).map((m) => m.key);
+      if (!teams.length) {
+        return `<div class="sm-card"><div class="breakdown-empty">尚未設定 Team Leader — 請去資料庫 → Team Leader</div></div>`;
+      }
+      const rows = teams.map((t) => {
+        const roster = teamRosterNames(t.leader).filter((n) => scopedSalesNames().includes(n));
+        if (smTeamFilter !== "all" && t.leader !== smTeamFilter) return null;
+        const resolved = resolveTeamClosingTarget(t.leader, monthKeys);
+        const closed = teamClosedAmountInRange(t.leader, range.from, range.to);
+        // if sales filter, approximate by selected members only
+        let closedAmt = closed;
+        let targetAmt = resolved.amount;
+        if (smSalesFilter !== "all") {
+          if (!roster.includes(smSalesFilter)) return null;
+          closedAmt = salesClosedAmountInRange(smSalesFilter, range.from, range.to);
+          targetAmt = salesClosingTargetSum(smSalesFilter, monthKeys);
+        }
+        const pct = attainPct(closedAmt, targetAmt);
+        const meet = roster.reduce((s, n) => s + salesMeetCountInRange(n, range.from, range.to), 0);
+        const stale = roster.reduce((s, n) => s + buildStaleCaseRowsForSales(n).length, 0);
+        const overdue = roster.reduce((s, n) => s + scopedCases(cases).filter((c) => normalizeCompanySales(c.companySales) === n && isFollowUpOverdue(c)).length, 0);
+        return {
+          leader: t.leader,
+          members: roster,
+          closedAmt,
+          targetAmt,
+          pct,
+          meet,
+          stale,
+          overdue,
+          source: resolved.source,
+        };
+      }).filter(Boolean);
+
+      return `<div class="sm-card">
+        <h3>Team 對比</h3>
+        <div class="hint">${escapeHtml(range.title)} · Closing 目標優先用 Team KPI</div>
+        <div class="sm-table-wrap"><table>
+          <thead><tr>
+            <th>Team</th><th>成員</th><th>Closing $</th><th>目標</th><th>達成率</th><th>會面</th><th>逾期</th><th>停滯</th><th>目標來源</th>
+          </tr></thead>
+          <tbody>
+            ${rows.map((r) => {
+              const pctColor = !r.targetAmt ? "var(--muted)" : (r.pct >= 100 ? "#15803d" : (r.pct < 60 ? "#9f1239" : "var(--ink)"));
+              return `<tr>
+                <td><strong>${escapeHtml(r.leader)} Team</strong></td>
+                <td>${escapeHtml(r.members.join(" · ") || "—")}</td>
+                <td><strong>${money(r.closedAmt)}</strong></td>
+                <td>${r.targetAmt ? money(r.targetAmt) : '<span class="muted">未設</span>'}</td>
+                <td style="font-weight:800;color:${pctColor}">${r.targetAmt ? r.pct + "%" : "—"}</td>
+                <td>${r.meet}</td>
+                <td style="color:${r.overdue ? "#9f1239" : "inherit"};font-weight:700">${r.overdue}</td>
+                <td style="color:${r.stale ? "#9f1239" : "inherit"};font-weight:700">${r.stale}</td>
+                <td>${escapeHtml(teamTargetSourceLabel(r.source))}</td>
+              </tr>`;
+            }).join("") || `<tr><td colspan="9" class="muted">呢個篩選暫無 Team 資料</td></tr>`}
+          </tbody>
+        </table></div>
+      </div>`;
+    }
+
+    function renderSmTrendsPanel() {
+      const names = smScopedSalesNames();
+      const now = new Date();
+      const months = [];
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const meta = listYearMonths(d.getFullYear()).find((x) => x.key === monthKeyFromDate(d));
+        if (meta) months.push(meta);
+      }
+      if (!names.length) return `<div class="sm-card"><div class="breakdown-empty">暫無 Sales</div></div>`;
+      return `<div class="sm-card">
+        <h3>趨勢（近 6 個月 Closing $）</h3>
+        <div class="hint">每人一條線 · 對照個人 Closing 走勢</div>
+        <div class="sm-trend-grid">
+          ${names.map((name, idx) => {
+            const vals = months.map((m) => salesClosedAmountInRange(name, m.start, m.end));
+            const maxV = Math.max(1, ...vals);
+            const w = 200;
+            const h = 64;
+            const pts = vals.map((v, i) => {
+              const x = vals.length === 1 ? w / 2 : (i / (vals.length - 1)) * (w - 8) + 4;
+              const y = h - 6 - (v / maxV) * (h - 14);
+              return `${x},${y}`;
+            }).join(" ");
+            const color = ["#6b46fe", "#27c281", "#ff8a4c", "#0ea5e9", "#e11d48", "#a855f7"][idx % 6];
+            const last = vals[vals.length - 1] || 0;
+            const prev = vals[vals.length - 2] || 0;
+            const delta = last - prev;
+            return `<div class="sm-trend-card">
+              <div class="name">${escapeHtml(name)}</div>
+              <div class="muted" style="font-size:.68rem">${money(last)} · 上月差 ${delta >= 0 ? "+" : ""}${money(delta)}</div>
+              <svg class="sm-trend-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+                <polyline fill="none" stroke="${color}" stroke-width="2.5" points="${pts}" />
+                ${vals.map((v, i) => {
+                  const x = vals.length === 1 ? w / 2 : (i / (vals.length - 1)) * (w - 8) + 4;
+                  const y = h - 6 - (v / maxV) * (h - 14);
+                  return `<circle cx="${x}" cy="${y}" r="2.5" fill="${color}" />`;
+                }).join("")}
+              </svg>
+              <div class="muted" style="font-size:.62rem;display:flex;justify-content:space-between">
+                <span>${escapeHtml((months[0]?.label || "").replace(/^\d{4}年/, ""))}</span>
+                <span>${escapeHtml((months[months.length - 1]?.label || "").replace(/^\d{4}年/, ""))}</span>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>`;
+    }
+
+    function buildSmWeeklyReportRows() {
+      const range = getSmPeriodRange();
+      const rows = buildSmSalesRows(range);
+      const weekStart = startOfWeekLocal(new Date());
+      const weekEnd = endOfDay(new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 6));
+      return rows.map((r) => {
+        const weekClosed = salesClosedAmountInRange(r.name, weekStart, weekEnd);
+        const weekMeet = salesMeetCountInRange(r.name, weekStart, weekEnd);
+        const weekCloseN = salesClosedCountInRange(r.name, weekStart, weekEnd);
+        return {
+          ...r,
+          weekClosed,
+          weekMeet,
+          weekCloseN,
+          weekLabel: `${formatLocalDate(weekStart)} ~ ${formatLocalDate(weekEnd)}`,
+        };
+      });
+    }
+
+    function renderSmWeekPanel() {
+      const rows = buildSmWeeklyReportRows();
+      const weekLabel = rows[0]?.weekLabel || "本週";
+      return `<div class="sm-card">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:end">
+          <div>
+            <h3>週報預覽</h3>
+            <div class="hint">本週 ${escapeHtml(weekLabel)} · 可用右上「匯出週報 CSV」</div>
+          </div>
+          <button type="button" class="btn btn-teal btn-sm" id="btnSmExportWeekInline">匯出 CSV</button>
+        </div>
+        <div class="sm-table-wrap" style="margin-top:10px"><table>
+          <thead><tr>
+            <th>Sales</th><th>Team</th><th>本週 Closing $</th><th>本週會面</th><th>本週簽單</th>
+            <th>期間達成率</th><th>逾期</th><th>停滯</th><th>狀態</th>
+          </tr></thead>
+          <tbody>
+            ${rows.map((r) => `<tr>
+              <td><strong>${escapeHtml(r.name)}</strong></td>
+              <td>${escapeHtml(r.team)}</td>
+              <td>${money(r.weekClosed)}</td>
+              <td>${r.weekMeet}</td>
+              <td>${r.weekCloseN}</td>
+              <td>${r.targetAmt ? r.pct + "%" : "—"}</td>
+              <td>${r.overdueN}</td>
+              <td>${r.staleN}</td>
+              <td>${smStatusHtml(r)}</td>
+            </tr>`).join("") || `<tr><td colspan="9" class="muted">暫無資料</td></tr>`}
+          </tbody>
+        </table></div>
+      </div>`;
+    }
+
+    function exportSmWeeklyCsv() {
+      const rows = buildSmWeeklyReportRows();
+      const weekLabel = rows[0]?.weekLabel || "";
+      const header = ["Sales", "Team", "本週Closing$", "本週會面", "本週簽單", "期間Closing$", "期間目標$", "達成率%", "逾期", "停滯", "狀態", "週期"];
+      const lines = [header.join(",")];
+      for (const r of rows) {
+        const status = r.status === "ok" ? "達標" : (r.status === "warn" ? "留意" : (r.status === "bad" ? "落後" : "未設目標"));
+        lines.push([
+          r.name, r.team, r.weekClosed, r.weekMeet, r.weekCloseN,
+          r.closedAmt, r.targetAmt, r.targetAmt ? r.pct : "", r.overdueN, r.staleN, status, weekLabel,
+        ].map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
+      }
+      const blob = new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `sales-weekly-${formatLocalDate(new Date())}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      toast("已匯出 Sales 週報 CSV");
+    }
+
+    function bindSmPanelEvents(rows) {
+      document.querySelectorAll("[data-sm-sort]").forEach((btn) => {
+        btn.onclick = () => {
+          const key = btn.dataset.smSort || "pct";
+          if (smSortKey === key) smSortDir = smSortDir === "asc" ? "desc" : "asc";
+          else { smSortKey = key; smSortDir = key === "name" || key === "team" ? "asc" : "desc"; }
+          localStorage.setItem("crm_sm_sort", smSortKey);
+          localStorage.setItem("crm_sm_sort_dir", smSortDir);
+          renderSalesManagement();
+        };
+      });
+      document.querySelectorAll("[data-sm-row]").forEach((tr) => {
+        tr.onclick = () => {
+          smSelectedSales = tr.dataset.smRow || "";
+          localStorage.setItem("crm_sm_selected", smSelectedSales);
+          renderSalesManagement();
+          document.getElementById("smPersonDetail")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        };
+      });
+      document.querySelectorAll("[data-sm-pick]").forEach((btn) => {
+        btn.onclick = () => {
+          smSelectedSales = btn.dataset.smPick || "";
+          localStorage.setItem("crm_sm_selected", smSelectedSales);
+          smTab = "overview";
+          localStorage.setItem("crm_sm_tab", smTab);
+          renderSalesManagement();
+        };
+      });
+      document.querySelectorAll("[data-sm-open]").forEach((btn) => {
+        btn.onclick = () => {
+          const id = btn.dataset.smOpen;
+          if (id) openDrawer(id);
+        };
+      });
+      document.querySelectorAll("[data-sm-goto-kpi]").forEach((btn) => {
+        btn.onclick = () => {
+          const name = btn.dataset.smGotoKpi;
+          if (name) {
+            salesKpiSelected = name;
+            localStorage.setItem("crm_sales_kpi_selected", name);
+            salesOpsTab = "kpi";
+            localStorage.setItem("crm_sales_ops_tab", "kpi");
+            mgmtTab = "sales";
+            localStorage.setItem("crm_mgmt_tab", "sales");
+            showView("mgmt");
+          }
+        };
+      });
+      document.getElementById("btnSmExportWeekInline")?.addEventListener("click", () => exportSmWeeklyCsv());
+    }
+
+    function renderSalesManagement() {
+      const root = document.getElementById("view-salesmgmt");
+      if (!root || root.classList.contains("hidden")) return;
+      if (!["month", "last", "quarter", "6"].includes(smPeriod)) smPeriod = "month";
+      if (!["overview", "teams", "trends", "week"].includes(smTab)) smTab = "overview";
+      syncSmFiltersUi();
+      const range = getSmPeriodRange();
+      const rows = buildSmSalesRows(range);
+      renderSmStats(rows, range);
+
+      const overview = document.getElementById("smPanelOverview");
+      const teams = document.getElementById("smPanelTeams");
+      const trends = document.getElementById("smPanelTrends");
+      const week = document.getElementById("smPanelWeek");
+      overview?.classList.toggle("hidden", smTab !== "overview");
+      teams?.classList.toggle("hidden", smTab !== "teams");
+      trends?.classList.toggle("hidden", smTab !== "trends");
+      week?.classList.toggle("hidden", smTab !== "week");
+
+      if (smTab === "overview" && overview) {
+        overview.innerHTML = renderSmSalesTable(rows) + renderSmActionLists(rows) + renderSmPersonDetail(rows, range);
+      } else if (smTab === "teams" && teams) {
+        teams.innerHTML = renderSmTeamsPanel(range);
+      } else if (smTab === "trends" && trends) {
+        trends.innerHTML = renderSmTrendsPanel();
+      } else if (smTab === "week" && week) {
+        week.innerHTML = renderSmWeekPanel();
+      }
+      bindSmPanelEvents(rows);
+      animateCountUps?.(root);
     }
 
     function renderDashboard() {
