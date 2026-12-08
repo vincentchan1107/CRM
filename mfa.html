@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>多重認證 MFA · 企業客戶與員工資料簡介 · Achiever</title>
+<meta name="description" content="Achiever 給企業客戶的多重認證簡介：香港近月資料外洩、密碼為什麼不夠、MFA 的好處，以及私隱責任與刑事風險。" />
+<link rel="icon" type="image/png" href="./images/achiever-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --blue: #005898;
+    --blue-deep: #071e33;
+    --ink: #1a2330;
+    --muted: #5c6774;
+    --paper: #f4f1ea;
+    --card: #fffcf7;
+    --line: #ddd6c8;
+    --risk: #8c2f2f;
+    --risk-bg: #f8ece8;
+    --ok: #0f5c45;
+    --ok-bg: #e7f3ee;
+    --foot: 11mm;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    color: var(--ink);
+    background: #d9d3c7;
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif;
+    font-size: 13.5px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; cursor: pointer; }
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: center;
+    padding: 12px 22px;
+    background: var(--blue-deep);
+    color: #f4f1ea;
+  }
+  .toolbar p { margin: 0; font-size: 13px; line-height: 1.45; max-width: 760px; }
+  .toolbar strong { font-weight: 700; }
+  .toolbar button {
+    border: 0;
+    background: #f4f1ea;
+    color: var(--blue-deep);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .deck { padding: 28px 16px 48px; }
+  .sheet {
+    width: 210mm;
+    height: 297mm;
+    margin: 0 auto 22px;
+    background: var(--paper);
+    color: var(--ink);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 16px 40px rgba(20, 24, 32, 0.16);
+  }
+  .sheet-inner {
+    height: 100%;
+    padding: 13mm 14mm var(--foot);
+    display: flex;
+    flex-direction: column;
+  }
+  .page-foot {
+    position: absolute;
+    left: 14mm;
+    right: 14mm;
+    bottom: 6.5mm;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid var(--line);
+    padding-top: 3mm;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  .kicker {
+    margin: 0 0 6px;
+    color: var(--blue);
+    font-family: Manrope, "Noto Sans TC", sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  h2 {
+    margin: 0 0 8px;
+    font-size: 26px;
+    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .lead { margin: 0 0 12px; color: var(--ink); }
+  .muted { color: var(--muted); }
+  .num {
+    font-family: Manrope, "Noto Sans TC", sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  /* Cover */
+  .cover {
+    background:
+      linear-gradient(165deg, rgba(0, 88, 152, 0.22), transparent 42%),
+      var(--blue-deep);
+    color: #f6f3ec;
+  }
+  .cover .sheet-inner { padding: 16mm 16mm 14mm; }
+  .logo-plate {
+    display: inline-flex;
+    align-items: center;
+    background: #fff;
+    border-radius: 6px;
+    padding: 8px 12px;
+    width: fit-content;
+  }
+  .logo-plate img { height: 28px; width: auto; display: block; }
+  .cover .eyebrow {
+    margin: 18mm 0 0;
+    font-family: Manrope, "Noto Sans TC", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: #9ec4e4;
+  }
+  .cover h1 {
+    margin: 8px 0 0;
+    font-size: 48px;
+    line-height: 1.18;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    max-width: 11em;
+  }
+  .cover .deck-copy {
+    margin: 14px 0 0;
+    max-width: 28em;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #d5deea;
+  }
+  .cover-list {
+    margin: auto 0 18px;
+    padding: 0;
+    list-style: none;
+    max-width: 430px;
+  }
+  .cover-list li {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    margin: 0;
+    padding: 7px 0 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    color: #d5deea;
+    font-size: 14.5px;
+  }
+  .cover-list li + li { margin-top: 7px; }
+  .cover-list b {
+    font-family: Manrope, "Noto Sans TC", sans-serif;
+    font-weight: 800;
+    color: #9ec4e4;
+    font-size: 13px;
+  }
+  .cover .for-whom {
+    margin-top: auto;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    padding-top: 14px;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr 1fr;
+    gap: 14px;
+  }
+  .cover .for-whom p { margin: 0; }
+  .cover .stat b {
+    display: block;
+    font-family: Manrope, "Noto Sans TC", sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #fff;
+    line-height: 1.1;
+  }
+  .cover .stat span, .cover .for-whom .who {
+    display: block;
+    margin-top: 4px;
+    color: #b7c6d6;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .cover .who strong { color: #f6f3ec; font-weight: 700; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 0 0 12px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    padding: 8px 10px 9px;
+  }
+  .stat-card b {
+    display: block;
+    font-family: Manrope, "Noto Sans TC", sans-serif;
+    font-size: 26px;
+    line-height: 1;
+    font-weight: 800;
+    color: var(--blue);
+    letter-spacing: -0.03em;
+  }
+  .stat-card span { display: block; margin-top: 4px; font-size: 12px; line-height: 1.4; color: var(--muted); }
+
+  .case {
+    display: grid;
+    grid-template-columns: 28mm 1fr;
+    gap: 8px;
+    padding: 7px 0;
+    border-top: 1px solid var(--line);
+  }
+  .case .when {
+    font-family: Manrope, "Noto Sans TC", sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--blue);
+    padding-top: 2px;
+  }
+  .case h3 { margin: 0 0 2px; font-size: 14.5px; line-height: 1.35; }
+  .case p { margin: 0; font-size: 12.5px; line-height: 1.5; color: #243140; }
+  .tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--risk-bg);
+    color: var(--risk);
+    font-size: 11px;
+    font-weight: 700;
+    vertical-align: 1px;
+  }
+  .bottom-note {
+    margin-top: auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    padding: 10px 12px;
+    font-size: 12.6px;
+    line-height: 1.5;
+  }
+  .quote {
+    margin-top: auto;
+    background: var(--blue-deep);
+    color: #f4f1ea;
+    padding: 10px 12px;
+  }
+  .quote p { margin: 0; font-size: 13px; line-height: 1.55; }
+  .quote cite { display: block; margin-top: 4px; font-style: normal; color: #9eb0c3; font-size: 11px; }
+
+  .finding {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--risk);
+    padding: 11px 12px 12px;
+    margin: 0 0 10px;
+  }
+  .finding h3 { margin: 0 0 4px; font-size: 15px; }
+  .finding p { margin: 0; font-size: 13.2px; line-height: 1.58; }
+  .takeaway h3 { margin: 2px 0 4px; font-size: 14px; }
+  .takeaway ul { margin: 0; padding-left: 1.15em; }
+  .takeaway li { margin: 0 0 2px; font-size: 13px; line-height: 1.45; }
+  .finding + .note, .closer {
+    margin: 0;
+    font-size: 13px;
+  }
+
+  .factors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 12px; }
+  .factor {
+    background: var(--card);
+    border: 1px solid var(--line);
+    padding: 10px 10px 11px;
+    min-height: 0;
+  }
+  .factor .idx {
+    font-family: Manrope, "Noto Sans TC", sans-serif;
+    font-weight: 800;
+    color: var(--blue);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+  .factor h3 { margin: 4px 0; font-size: 16px; }
+  .factor p { margin: 0; font-size: 12.5px; color: #243140; }
+
+  .benefits { list-style: none; margin: 0; padding: 0; }
+  .benefits li {
+    display: grid;
+    grid-template-columns: 8mm 1fr;
+    gap: 6px;
+    padding: 6px 0;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .benefits li b { font-weight: 700; }
+  .benefits .n {
+    font-family: Manrope, "Noto Sans TC", sans-serif;
+    font-weight: 800;
+    color: var(--blue);
+  }
+  .limit {
+    margin-top: auto;
+    background: var(--ok-bg);
+    color: #14352c;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .limit strong { color: var(--ok); }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .data-col, .law {
+    background: var(--card);
+    border: 1px solid var(--line);
+    padding: 10px 12px;
+  }
+  .data-col h3, .law h3 { margin: 0 0 6px; font-size: 15px; }
+  .data-col ul, .plain { margin: 0; padding-left: 1.1em; }
+  .data-col li { margin: 0 0 4px; font-size: 12.6px; }
+  .law p { margin: 0 0 6px; font-size: 12.4px; line-height: 1.48; }
+  .law p:last-child { margin-bottom: 0; }
+  .law.bad { border-top: 3px solid var(--risk); }
+  .law.ok { border-top: 3px solid var(--ok); }
+  .law .label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+  .law.bad .label { color: var(--risk); }
+  .law.ok .label { color: var(--ok); }
+
+  ol.steps { list-style: none; margin: 0 0 10px; padding: 0; counter-reset: step; }
+  ol.steps li {
+    display: grid;
+    grid-template-columns: 9mm 1fr;
+    gap: 6px;
+    padding: 6px 0;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+  }
+  ol.steps li::before {
+    counter-increment: step;
+    content: counter(step);
+    font-family: Manrope, "Noto Sans TC", sans-serif;
+    font-weight: 800;
+    color: var(--blue);
+    font-size: 18px;
+    line-height: 1.2;
+  }
+  .offer {
+    background: var(--blue-deep);
+    color: #f4f1ea;
+    padding: 12px 14px;
+    display: grid;
+    grid-template-columns: 1.4fr 0.9fr;
+    gap: 14px;
+  }
+  .offer h3 { margin: 0 0 6px; font-size: 16px; }
+  .offer p { margin: 0; font-size: 12.6px; line-height: 1.5; color: #d5deea; }
+  .offer a { color: #fff; font-weight: 700; text-decoration: none; }
+  .offer .contact p { margin: 0 0 3px; color: #f4f1ea; font-size: 13px; }
+  .sources { margin-top: 8px; color: var(--muted); font-size: 10px; line-height: 1.45; }
+  .sources p { margin: 0 0 3px; }
+  .sources strong { color: #3d4854; font-weight: 700; }
+
+  @media screen and (max-width: 860px) {
+    .toolbar { align-items: flex-start; flex-direction: column; }
+    .deck { padding: 0; }
+    .sheet {
+      width: 100%;
+      height: auto;
+      min-height: 0;
+      margin: 0;
+      box-shadow: none;
+      overflow: visible;
+    }
+    .sheet + .sheet { border-top: 8px solid #d9d3c7; }
+    .sheet-inner { height: auto; padding: 22px 18px 28px; }
+    .page-foot { position: static; margin-top: 18px; left: auto; right: auto; bottom: auto; }
+    .cover h1 { font-size: 36px; }
+    .cover .for-whom, .stats, .factors, .split, .offer, .case { grid-template-columns: 1fr; }
+    .case .when { padding-top: 0; }
+  }
+  @media print {
+    body { background: #fff; }
+    .toolbar { display: none !important; }
+    .deck { padding: 0; }
+    .sheet {
+      margin: 0;
+      box-shadow: none;
+      page-break-after: always;
+      break-after: page;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .sheet:last-child { page-break-after: auto; }
+    @page { size: A4; margin: 0; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <p><strong>六頁小冊子。</strong>螢幕可逐頁閱讀。列印或儲存 PDF 時，請選 A4、邊界設為「無」，並開啟「背景圖形」。</p>
+    <button type="button" onclick="window.print()">列印或儲存 PDF</button>
+  </div>
+
+  <main class="deck">
+    <article class="sheet cover">
+      <div class="sheet-inner">
+        <div class="logo-plate">
+          <img src="./images/achiever-logo.png" alt="Achiever" />
+        </div>
+        <p class="eyebrow">企業資料保安簡介 · 2026 年 12 月</p>
+        <h1>密碼之外，<br />還要第二道鎖。</h1>
+        <p class="deck-copy">多重認證（Multi-Factor Authentication，MFA）是什麼、有什麼好處、企業為什麼現在就要用。寫給持有客戶及員工資料的管理層。</p>
+        <ol class="cover-list">
+          <li><b>01</b>近月企業與公營機構被入侵</li>
+          <li><b>02</b>私隱專員已點名：沒有第二道鎖</li>
+          <li><b>03</b>多重認證是什麼、有什麼好處</li>
+          <li><b>04</b>私隱責任，怎樣變成刑事問題</li>
+          <li><b>05</b>可以由高權限帳戶先做的四步</li>
+        </ol>
+        <div class="for-whom">
+          <p class="who"><strong>給誰看</strong>使用 ERP、人力或薪酬系統的企業。系統裡有客戶、員工、銀行戶口的，都適用。</p>
+          <p class="stat"><b>339</b><span>2026 年截至 11 月 29 日，私隱專員公署接獲的資料外洩通報</span></p>
+          <p class="stat"><b>165</b><span>其中黑客入侵。佔近一半，比去年同期多一倍以上</span></p>
+        </div>
+      </div>
+    </article>
+
+    <article class="sheet">
+      <div class="sheet-inner">
+        <p class="kicker">01　香港近月</p>
+        <h2>客戶和員工資料，正在被偷走。</h2>
+        <p class="lead">私隱專員公署截至 2026 年 11 月 29 日接獲 339 宗資料外洩通報，較去年同期 225 宗增加約五成。黑客入侵 165 宗，去年同期是 76 宗。2025 年全年已有 246 宗通報、81 宗黑客入侵，比 2024 年再多約三成。公營與私營機構都在其中。</p>
+        <div class="stats">
+          <div class="stat-card"><b>+51%</b><span>2026 年通報按年增幅，10 月後尤其密集</span></div>
+          <div class="stat-card"><b>77</b><span>2026 年 10 月至 11 月底的黑客入侵通報</span></div>
+          <div class="stat-card"><b>46</b><span>警方同期處理的網絡安全事故，集中零售、醫療、金融</span></div>
+        </div>
+
+        <div class="case">
+          <div class="when">2026.11</div>
+          <div>
+            <h3>11 月 27 日前後</h3>
+            <p>八達通約 7,500 名客戶的姓名及相片外洩，部分更可能包括自動增值的銀行編號及金額，但不包括信用卡或銀行戶口；另約 22,000 名商戶的聯絡人資料受影響。康文署 SmartPLAY 康體通約 90,000 個舊帳戶的出生日期、電話、地址、性別及電郵被取走，其中約 1,500 人連姓名外洩，不涉身份證及信用卡。署方並指城市電腦售票網 URBTIX 同週被非法進入。AEON 信貸（亞洲）及保柏香港同日遭攻擊。香港樹仁大學隨後公布兩套網上系統被入侵，逾 700 名學生受影響。</p>
+          </div>
+        </div>
+        <div class="case">
+          <div class="when">2026.03</div>
+          <div>
+            <h3>信興集團<span class="tag">調查進行中</span></h3>
+            <p>公署於 7 月引述機構通報：可能有超過 92 萬名人士的資料外洩，包括約 92 萬名顧客的姓名、地址、電話及電郵，以及約 1,000 名員工和供應商人員的身分證明文件號碼、銀行戶口及薪金。另可能有約 105 萬人的資料被惡意加密。調查尚未完成。</p>
+          </div>
+        </div>
+        <div class="case">
+          <div class="when">2025.02</div>
+          <div>
+            <h3>投資推廣署</h3>
+            <p>內部客戶管理系統、內聯網及部分網站遭勒索軟件攻擊。署方當日報警，並通知數字政策辦公室、私隱專員公署及保安局。初步評估可能涉及客戶公司的聯絡資料及員工紀錄；有否外洩個人資料，公布時調查仍在進行。</p>
+          </div>
+        </div>
+
+        <div class="quote">
+          <p>過去一個月，數十間公私營機構遭入侵，超過一百萬人的個人資料面臨外洩風險。</p>
+          <cite>創新科技及工業局局長孫東　·　2026 年 12 月。政府與私隱專員公署正檢討《私隱條例》，計劃於 12 月 21 日諮詢立法會，擬設立強制資料外洩通報。</cite>
+        </div>
+        <footer class="page-foot"><span>Achiever Solutions Ltd.</span><span>02 / 06</span></footer>
+      </div>
+    </article>
+
+    <article class="sheet">
+      <div class="sheet-inner">
+        <p class="kicker">02　已查完的個案</p>
+        <h2>失守，往往由一個沒有第二道鎖的帳戶開始。</h2>
+        <p class="lead">以下三宗是私隱專員已作出判斷的調查，不是傳聞。三宗都指出：帳戶憑證被拿走之後，系統沒有多重認證擋住下一步。</p>
+
+        <section class="finding">
+          <h3>Adastria　時裝零售<span class="tag">有 MFA，沒有打開</span></h3>
+          <p>2024 年 11 月通報。黑客使用一名在職員工的管理員密碼，從海外登入客戶管理及網店平台，下載訂單。59,205 名客戶的姓名、電話及訂單資料外洩，約兩個月後在暗網公開。平台已經提供多重認證、密碼複雜度及多次失敗鎖定，公司一項都沒有啟用。密碼只是六位數字，事發前兩年沒有更換。私隱專員裁定違反保障資料第 4 原則，送達執行通知，並寫明：假如事前採取足夠措施，這次外洩相當有機會避免。</p>
+        </section>
+        <section class="finding">
+          <h3>光雅珠寶及 My Jewelry 愛飾<span class="tag">帳戶閒置 13 年</span></h3>
+          <p>約 79,400 人受影響，包括客戶，以及現職和離職員工。員工資料有姓名、完整香港身份證號碼、出生日期、電話、地址及入職日期。黑客暴力破解一個閒置超過 13 年的管理員帳戶。該帳戶沒有多重認證，也沒有多次失敗就鎖定。資料被盜走，並且被刪除。同樣違反保障資料第 4 原則，獲發執行通知。</p>
+        </section>
+        <section class="finding">
+          <h3>一間公營機構<span class="tag">遠端登入沒有 MFA</span></h3>
+          <p>私隱專員年報記載：電腦及檔案伺服器遭勒索軟件攻擊並被惡意加密，超過 13,000 人的資料外洩，約四成是求職者及已離職僱員。原因之一是沒有為遠端存取啟用多重認證。黑客用取得的管理員憑證，經遠端桌面進入機構網絡。專員發出執行通知。</p>
+        </section>
+        <div class="takeaway">
+          <h3>三宗給企業的同一句話</h3>
+          <ul>
+            <li>多重認證已經在系統裡卻不打開，會被寫進調查報告。</li>
+            <li>閒置多年的管理員帳戶，是現成的入口。</li>
+            <li>遠端登入只靠密碼，人在公司以外也能進來。</li>
+          </ul>
+        </div>
+        <div class="quote">
+          <p>密碼被猜中、被騙走，或留在一個早已離職的人的帳戶上，對方就可以進入存放客戶和員工資料的系統。多重認證截斷的就是這一步。</p>
+        </div>
+        <footer class="page-foot"><span>Achiever · 多重認證簡介</span><span>03 / 06</span></footer>
+      </div>
+    </article>
+
+    <article class="sheet">
+      <div class="sheet-inner">
+        <p class="kicker">03　多重認證</p>
+        <h2>第二道鎖：偷到密碼，仍然進不來。</h2>
+        <p class="lead">多重認證要求登入的人同時拿出兩種不同類型的證明。只偷到其中一樣，過不了關。</p>
+        <div class="factors">
+          <div class="factor">
+            <div class="idx">01</div>
+            <h3>你知道的</h3>
+            <p>密碼或 PIN。這是現時大多數系統唯一的一道鎖，也是釣魚和暴力破解最容易拿走的一件東西。</p>
+          </div>
+          <div class="factor">
+            <div class="idx">02</div>
+            <h3>你持有的</h3>
+            <p>驗證器應用程式、公司發給管理員的硬體鑰匙，或一次性驗證碼。人在公司以外，這把鎖仍在員工手上。</p>
+          </div>
+          <div class="factor">
+            <div class="idx">03</div>
+            <h3>你本人的</h3>
+            <p>指紋或面容，通常配合員工自己的裝置。用來確認「是這個人」，而不是「知道這組密碼的人」。</p>
+          </div>
+        </div>
+
+        <p class="kicker" style="margin-top:4px">好處</p>
+        <ol class="benefits">
+          <li><span class="n">1</span><span><b>密碼外洩，帳戶還未被拿走。</b>對方沒有第二重驗證，不能登入。</span></li>
+          <li><span class="n">2</span><span><b>高權限帳戶不再是單點。</b>系統管理員、財務、人事，往往一個帳戶就能匯出整份客戶或薪金名單。</span></li>
+          <li><span class="n">3</span><span><b>遙距、外判、離職都多一道關。</b>人離開公司之後，密碼可能還在；第二道鎖可以跟着人走，也可以即時收回。</span></li>
+          <li><span class="n">4</span><span><b>這是私隱專員點名的措施。</b>公署建議機構加強密碼管理，並採用多重認證。系統已有這個功能卻不打開，在 Adastria 一案被列為違規原因。</span></li>
+          <li><span class="n">5</span><span><b>成本低於事後補救。</b>通知數以萬計的客戶和員工、接受調查、重建信任，都比登入時多一步昂貴。</span></li>
+        </ol>
+        <div class="limit">
+          <strong>它不是萬能，所以要說清楚。</strong>
+          Microsoft 公開指出，多重認證可阻止超過 99.9% 的帳戶入侵。這是針對「用偷來或猜到的密碼登入」。已經中毒的電腦、員工被騙而親手批准登入、被轉走的短訊驗證碼，它都擋不住。管理員帳戶宜用驗證器或硬體鑰匙，不要只靠短訊。同時要停用離職帳戶、多次失敗就鎖定，並限制誰能匯出整份名單。
+        </div>
+        <footer class="page-foot"><span>Achiever · 多重認證簡介</span><span>04 / 06</span></footer>
+      </div>
+    </article>
+
+    <article class="sheet">
+      <div class="sheet-inner">
+        <p class="kicker">04　企業為什麼要用</p>
+        <h2>ERP 裡的，就是這幾個月被偷走的東西。</h2>
+        <p class="lead">財務系統、人力系統、客戶主檔通常在同一套或互通的系統裡。一個管理員帳戶失守，不是遺失一份試算表，是整本客戶與員工名冊。</p>
+        <div class="split">
+          <div class="data-col">
+            <h3>系統裡有什麼</h3>
+            <ul>
+              <li><b>客戶</b>　姓名、電話、地址、訂單、交易紀錄</li>
+              <li><b>員工</b>　身份證、住址、薪金、強積金、銀行戶口</li>
+              <li><b>資金</b>　供應商、付款帳戶、發票</li>
+              <li><b>權限</b>　誰能匯出、誰能改收款帳戶、誰能看全公司薪金</li>
+            </ul>
+          </div>
+          <div class="data-col">
+            <h3>為什麼是現在</h3>
+            <ul>
+              <li>黑客入侵通報一年內升一倍以上，中小企業的零售、醫療、金融都在警方的個案裡</li>
+              <li>離職帳戶和過弱密碼，是已經被寫進調查報告的原因</li>
+              <li>強制通報正在諮詢。今天未做的防護，之後可能要在限期內向客戶、員工和公署交代</li>
+              <li>客戶和員工也會問：我的身份證和銀行戶口，靠什麼保護</li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="kicker">私隱問題，怎樣變成刑事問題</p>
+        <div class="split">
+          <section class="law ok">
+            <span class="label">本身不是刑事</span>
+            <h3>違反保障原則</h3>
+            <p>保障資料第 4 原則要求機構採取一切切實可行的步驟，防止個人資料被未獲准許或意外地查閱、處理、刪除、喪失或使用。步驟要與資料的敏感程度相稱。身份證、薪金、銀行戶口屬於高敏感資料。</p>
+            <p>違反這項原則本身不是刑事罪行。私隱專員可發出執行通知，指令糾正，並防止再次發生。</p>
+          </section>
+          <section class="law bad">
+            <span class="label">可以是刑事</span>
+            <h3>不遵從執行通知</h3>
+            <p>不遵從執行通知即屬犯罪。按公署說明：首次定罪最高罰款 5 萬元及監禁 2 年，另加每日罰款 1,000 元。再次定罪最高罰款 10 萬元及監禁 2 年，另加每日罰款 2,000 元。</p>
+          </section>
+        </div>
+        <section class="law" style="margin-bottom:8px">
+          <h3>外洩之後，刑事現場多在受害人和再披露的人身上</h3>
+          <p>身份證、電話、地址、銀行戶口會被用來詐騙和盜用身分。個人資料若再被披露，並意圖或罔顧是否造成傷害，可構成《私隱條例》下的「起底」罪行。私隱專員可作刑事調查和檢控。受影響的客戶和員工，亦可就違反條例造成的損失提出民事申索。</p>
+        </section>
+        <p class="bottom-note">條例沒有指定某一款產品。它問的是：以你持有的資料，有沒有做切實可行的保護。私隱專員在已完成的調查裡，把「沒有啟用多重認證」寫成違規原因。</p>
+        <footer class="page-foot"><span>Achiever · 多重認證簡介</span><span>05 / 06</span></footer>
+      </div>
+    </article>
+
+    <article class="sheet">
+      <div class="sheet-inner">
+        <p class="kicker">05　可以先做的事</p>
+        <h2>由高權限帳戶開始，不必先換整套系統。</h2>
+        <ol class="steps">
+          <li><span><b>點算帳戶。</b>列出能讀取或匯出客戶、員工、薪金、銀行資料的人。系統管理員、財務、人事優先。</span></li>
+          <li><span><b>打開第二道鎖。</b>這些帳戶啟用多重認證。高權限帳戶用驗證器應用程式或硬體鑰匙。</span></li>
+          <li><span><b>關掉不該還開着的門。</b>停用離職及長期未用帳戶，密碼錯誤多次就鎖定。光雅那個管理員帳戶閒置了十三年。</span></li>
+          <li><span><b>寫下外洩時誰開口。</b>誰通知管理層、誰通知公署、誰通知客戶和員工。不要等事發當日才找人。</span></li>
+        </ol>
+
+        <section class="offer">
+          <div>
+            <h3>Achiever 可以怎樣協助</h3>
+            <p>Achiever ERP 存放財務與營運資料，HRMS 存放員工與薪金資料。我們為客戶提供登入多重認證，由系統管理員、財務及人事開始，加在現有登入之上。</p>
+            <p style="margin-top:8px">一次評估可以回答三件事：哪些帳戶先啟用、現有登入怎樣加上第二重驗證、離職時怎樣一併停用帳戶。</p>
+          </div>
+          <div class="contact">
+            <p>Achiever Solutions Ltd.</p>
+            <p><a href="tel:+85227863884">+852 2786 3884</a></p>
+            <p><a href="mailto:info@achiever.hk">info@achiever.hk</a></p>
+            <p><a href="https://achiever.hk/">achiever.hk</a></p>
+            <p style="margin-top:8px;color:#b7c6d6;font-size:12px;line-height:1.45">香港九龍荔枝角長順街 7 號西頓中心 11 樓 3 及 5–7 室</p>
+          </div>
+        </section>
+
+        <div class="sources">
+          <p><strong>資料來源（截至 2026 年 12 月的公開資料）</strong></p>
+          <p>私隱專員公署，2026 年 2 月 3 日工作報告（2025 年：246 宗通報、81 宗黑客入侵）。公署《個人資料（私隱）條例》一覽（執行通知的刑罰、起底罪行、民事申索；違反保障資料原則本身不是刑事）。</p>
+          <p>公署 2025 年 8 月 21 日調查報告：Adastria（59,205 名客戶）、光雅珠寶及愛飾（約 79,400 人）。公署年報所載公營機構勒索軟件個案（逾 13,000 人；遠端登入未啟用多重認證）。</p>
+          <p>公署 2026 年 7 月 2 日回應傳媒：信興集團，數字為機構通報、調查當時仍在進行。香港政府新聞公報，2025 年 2 月 23 日：投資推廣署。</p>
+          <p>八達通新聞稿，2026 年 11 月 27 日。康文署新聞公報，2026 年 11 月 27 日（SmartPLAY 康體通、URBTIX）。Hong Kong Free Press，2026 年 12 月 2 日：AEON、保柏、樹仁大學，以及強制通報的立法會諮詢。am730，2026 年 12 月 1 日引述私隱專員及警方數字（339 宗、165 宗黑客、46 宗警方案件）。創新科技及工業局局長孫東，2026 年 12 月。</p>
+          <p>Microsoft Security 公開說明：多重認證可阻止超過 99.9% 的帳戶入侵。此為帳戶盜用的業界參考，不是對所有攻擊的保證。</p>
+          <p style="margin-top:4px"><strong>本簡介方便管理層了解風險，並非法律意見。</strong>仍在調查的個案，以調查機關最終公布為準。個別情況請徵詢法律意見，或向私隱專員公署查詢（2827 2827）。</p>
+        </div>
+        <footer class="page-foot"><span>Achiever Solutions Ltd. · info@achiever.hk</span><span>06 / 06</span></footer>
+      </div>
+    </article>
+  </main>
+</body>
+</html>
