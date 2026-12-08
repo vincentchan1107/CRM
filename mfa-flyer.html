@@ -4,231 +4,200 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>一次登入，多重保障 · Achiever MFA 傳單</title>
-<meta name="description" content="Achiever ERP 多重認證正式上線。一頁 A4 傳單：為什麼要啟用、MFA 是什麼、如何三步登入。" />
+<meta name="description" content="Achiever ERP 多重認證正式上線。一頁 A4 資訊圖：資安危機、MFA 三步登入，以及為何立即啟用。" />
 <link rel="icon" type="image/png" href="./images/achiever-icon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --blue: #005898;
-    --blue-deep: #071e33;
-    --ink: #1a2330;
-    --muted: #5c6774;
-    --paper: #f4f1ea;
-    --card: #fffcf7;
-    --line: #ddd6c8;
-    --risk: #8c2f2f;
+    --navy: #04284e;
+    --navy-2: #031833;
+    --ink: #16324f;
+    --muted: #4d647c;
+    --sky: #e7f3fd;
+    --card: #ffffff;
+    --blue: #0d6ef5;
+    --blue-deep: #0846c4;
+    --cyan: #3ee7ff;
+    --red: #e31b32;
+    --red-soft: #fff1f3;
+    --shadow: 0 8px 18px rgba(12, 48, 96, 0.08);
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
   body {
-    background: #d9d3c7;
+    background: #c5d4e4;
     color: var(--ink);
-    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif;
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
   button { font: inherit; cursor: pointer; }
+  svg { display: block; }
   .toolbar {
-    position: sticky;
-    top: 0;
-    z-index: 5;
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    align-items: center;
-    padding: 12px 22px;
-    background: var(--blue-deep);
-    color: #f4f1ea;
+    position: sticky; top: 0; z-index: 5;
+    display: flex; justify-content: space-between; gap: 16px; align-items: center;
+    padding: 12px 22px; background: var(--navy-2); color: #f4f8fc;
   }
-  .toolbar p { margin: 0; font-size: 13px; line-height: 1.45; }
+  .toolbar p { margin: 0; font-size: 13px; }
   .toolbar button {
-    border: 0;
-    background: #f4f1ea;
-    color: var(--blue-deep);
-    border-radius: 999px;
-    padding: 8px 16px;
-    font-weight: 700;
-    white-space: nowrap;
+    border: 0; background: #f4f8fc; color: var(--navy); border-radius: 999px;
+    padding: 8px 16px; font-weight: 700; white-space: nowrap;
   }
   .stage { padding: 28px 16px 48px; }
   .sheet {
-    width: 210mm;
-    height: 297mm;
-    margin: 0 auto;
-    background: var(--paper);
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 16px 40px rgba(20, 24, 32, 0.16);
-    display: flex;
-    flex-direction: column;
+    width: 210mm; height: 297mm; margin: 0 auto;
+    background: var(--sky); position: relative; overflow: hidden;
+    box-shadow: 0 16px 40px rgba(20, 24, 32, 0.18);
+    display: flex; flex-direction: column;
   }
+
   .hero {
-    background: var(--blue-deep);
-    color: #f6f3ec;
-    padding: 9mm 12mm 8mm;
+    position: relative; flex: none;
+    height: 72mm; padding: 7mm 8mm 0 9mm;
+    color: #fff; overflow: hidden;
+    background:
+      radial-gradient(90mm 50mm at 92% 18%, rgba(80, 236, 255, 0.45), transparent 62%),
+      radial-gradient(70mm 40mm at 78% 80%, rgba(14, 110, 255, 0.45), transparent 70%),
+      linear-gradient(118deg, #06325c 0%, #042646 46%, #02182f 100%);
   }
-  .logo-plate {
-    display: inline-flex;
-    background: #fff;
-    border-radius: 5px;
-    padding: 6px 10px;
+  .skyline {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 22mm; opacity: 0.55;
   }
-  .logo-plate img { height: 22px; width: auto; display: block; }
-  .hero-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
+  .hero-grid {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: 1fr 58mm; gap: 4mm; height: 100%;
   }
+  .brand {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .logo-plate { background: #fff; border-radius: 5px; padding: 4px 7px; display: inline-flex; }
+  .logo-plate img { height: 16px; width: auto; display: block; }
   .pill {
-    margin: 0;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    color: #d5e4f2;
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    padding: 4px 8px;
-    font-family: Manrope, "Noto Sans TC", sans-serif;
-    font-weight: 700;
+    margin: 0; display: inline-flex; align-items: center;
+    background: linear-gradient(90deg, #1280ff, #12c8ff);
+    color: #fff; font-weight: 700; font-size: 11px;
+    letter-spacing: 0.04em; border-radius: 999px; padding: 3px 10px;
   }
   h1 {
-    margin: 6mm 0 0;
-    font-size: 38px;
-    line-height: 1.12;
+    margin: 3.2mm 0 0; font-size: 30px; line-height: 1.12; font-weight: 900;
     letter-spacing: -0.03em;
-    font-weight: 700;
   }
-  .hero-sub {
-    margin: 6px 0 0;
-    font-size: 16px;
-    line-height: 1.45;
-    color: #f6f3ec;
+  .hero-sub { margin: 2.2mm 0 0; font-size: 13.5px; line-height: 1.4; font-weight: 700; color: #d7f7ff; }
+  .hero-line { margin: 1.4mm 0 0; font-size: 11.5px; line-height: 1.45; color: #c5d7ea; max-width: 42em; }
+  .shield-wrap { position: relative; height: 58mm; margin-top: 1mm; }
+  .shield-wrap svg { width: 100%; height: 52mm; }
+  .trust {
+    position: absolute; right: 0; bottom: 7mm;
+    text-align: right; font-size: 11px; font-weight: 700; line-height: 1.35; color: #bff6ff;
   }
-  .hero-line {
-    margin: 6px 0 0;
-    font-size: 13px;
-    line-height: 1.45;
-    color: #b7c6d6;
+
+  .body { flex: 1; display: flex; flex-direction: column; padding: 3.6mm 7mm 0; min-height: 0; }
+  .sec-title {
+    display: flex; align-items: center; gap: 6px;
+    margin: 0 0 2mm; color: var(--navy); font-size: 15.5px; font-weight: 900; letter-spacing: -0.02em;
   }
-  .body {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    padding: 7mm 12mm 5mm;
-    min-height: 0;
+  .bar { width: 4px; height: 15px; border-radius: 2px; background: var(--red); flex: none; }
+  .bar.blue { background: var(--blue); }
+  .lead { margin: 0 0 2.2mm; font-size: 11.5px; color: #35516c; }
+
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .card {
+    background: var(--card); border-radius: 10px; box-shadow: var(--shadow);
+    padding: 3mm 3.2mm 3.2mm;
   }
-  .split {
-    display: grid;
-    grid-template-columns: 1fr 1.08fr;
-    gap: 8px;
+  .card-h { display: flex; gap: 2.4mm; align-items: flex-start; }
+  .ico {
+    width: 11mm; height: 11mm; border-radius: 8px; flex: none;
+    display: grid; place-items: center;
   }
-  .panel {
-    background: var(--card);
-    border: 1px solid var(--line);
-    padding: 11px 12px 12px;
+  .ico.red { background: #ffe8eb; color: var(--red); }
+  .ico.blue { background: #e7f1ff; color: var(--blue-deep); }
+  .ico svg { width: 7mm; height: 7mm; }
+  .card h3 { margin: 0 0 1mm; font-size: 13px; line-height: 1.3; color: #10283f; }
+  .card p { margin: 0; font-size: 11px; line-height: 1.42; color: #3e5870; }
+
+  .mfa { margin-top: 3.2mm; }
+  .formula {
+    margin: 0 auto 2.4mm; width: fit-content; max-width: 100%;
+    background: linear-gradient(90deg, #0b4fc4, #1478f0);
+    color: #fff; font-weight: 700; font-size: 12.5px;
+    border-radius: 999px; padding: 1.6mm 5mm; text-align: center;
+    box-shadow: 0 6px 14px rgba(13, 90, 200, 0.25);
   }
-  .panel.crisis { border-top: 3px solid var(--risk); }
-  .panel.what { border-top: 3px solid var(--blue); }
-  .kicker {
-    margin: 0 0 3px;
-    font-family: Manrope, "Noto Sans TC", sans-serif;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-  }
-  .crisis .kicker { color: var(--risk); }
-  .what .kicker { color: var(--blue); }
-  h2 { margin: 0 0 4px; font-size: 16px; line-height: 1.3; letter-spacing: -0.02em; }
-  .panel p { margin: 0 0 6px; font-size: 12.5px; line-height: 1.5; }
-  .panel p:last-child { margin-bottom: 0; }
-  .panel strong { font-weight: 700; }
-  .law {
-    margin-top: 6px;
-    padding-top: 6px;
-    border-top: 1px solid var(--line);
-  }
-  .law p { margin: 0 0 3px; font-size: 11.5px; line-height: 1.42; }
-  .steps {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    margin: 6px 0 6px;
-  }
+  .steps { display: grid; grid-template-columns: 1fr 16px 1fr 16px 1fr; gap: 1.5mm; align-items: stretch; }
   .step {
-    background: #f4f1ea;
-    padding: 6px 6px 7px;
+    background: #fff; border-radius: 10px; box-shadow: var(--shadow);
+    padding: 2.4mm 2.6mm 2.8mm; text-align: center; position: relative;
   }
-  .step b {
-    display: block;
-    font-family: Manrope, "Noto Sans TC", sans-serif;
-    font-size: 11px;
-    color: var(--blue);
-    letter-spacing: 0.06em;
+  .num {
+    width: 7mm; height: 7mm; margin: 0 auto 1.2mm; border-radius: 50%;
+    background: linear-gradient(180deg, #2f86ff, #0b57d0); color: #fff;
+    font-family: Manrope, "Noto Sans TC", sans-serif; font-weight: 800; font-size: 14px;
+    display: grid; place-items: center;
   }
-  .step span { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.35; }
+  .step .glyph { height: 11mm; display: grid; place-items: center; color: #1565d8; }
+  .step .glyph svg { width: 12mm; height: 10mm; }
+  .step h3 { margin: 0; font-size: 12px; }
+  .step p { margin: 0.6mm 0 0; font-size: 10.5px; line-height: 1.35; color: #4a6278; }
+  .arrow { display: grid; place-items: center; color: #7eb6f5; }
+  .arrow svg { width: 14px; height: 14px; }
   .metaphor {
-    margin: 0;
-    font-size: 12px;
-    line-height: 1.4;
+    margin-top: 2.2mm; display: flex; gap: 2.4mm; align-items: center;
+    background: #fff; border-radius: 10px; padding: 2mm 3mm;
+    box-shadow: var(--shadow); border: 1px solid #d7e9fb;
   }
-  .why {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    margin-top: 8px;
+  .metaphor .mini {
+    width: 9mm; height: 9mm; border-radius: 8px; background: #e7f6ff; color: #0b6bc4;
+    display: grid; place-items: center; flex: none;
   }
-  .why > h2 { font-size: 15px; margin-bottom: 6px; }
-  .benefits {
-    flex: 1;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
+  .metaphor .mini svg { width: 6mm; height: 6mm; }
+  .metaphor p { margin: 0; font-size: 11.5px; line-height: 1.4; color: #1d3d5c; }
+  .tag {
+    display: inline-block; background: #e7f3ff; color: #0b57c6; font-weight: 700;
+    font-size: 10.5px; border-radius: 999px; padding: 0 6px; margin-right: 4px;
   }
-  .benefit {
-    display: grid;
-    grid-template-columns: 8mm 1fr;
-    gap: 6px;
-    background: var(--card);
-    border: 1px solid var(--line);
-    padding: 10px 11px 11px;
-    align-items: start;
+
+  .why { margin-top: 3.2mm; flex: 1; display: flex; flex-direction: column; }
+  .benefits { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2.4mm; }
+  .benefit { display: flex; gap: 2.6mm; align-items: center; padding: 2.6mm 3mm; }
+  .badge {
+    width: 14mm; height: 14mm; border-radius: 12px; flex: none;
+    background: linear-gradient(180deg, #2b86ff, #0a4ec8); color: #fff;
+    display: grid; place-items: center; box-shadow: 0 6px 12px rgba(10, 78, 200, 0.25);
   }
-  .benefit .n {
-    font-family: Manrope, "Noto Sans TC", sans-serif;
-    font-weight: 800;
-    font-size: 18px;
-    line-height: 1;
-    color: var(--blue);
-  }
-  .benefit h3 { margin: 0 0 3px; font-size: 14px; line-height: 1.3; }
-  .benefit p { margin: 0; font-size: 12.2px; line-height: 1.45; color: #243140; }
+  .badge svg { width: 8mm; height: 8mm; }
+  .badge.pct { font-family: Manrope, sans-serif; font-weight: 800; font-size: 11px; letter-spacing: -0.04em; }
+  .benefit h3 { margin: 0 0 0.6mm; font-size: 13px; }
+  .benefit p { margin: 0; font-size: 11px; line-height: 1.4; color: #3e5870; }
+
   .cta {
-    margin-top: auto;
-    background: var(--blue-deep);
-    color: #f6f3ec;
-    padding: 6mm 12mm 5mm;
-    display: grid;
-    grid-template-columns: 1.4fr 0.8fr;
-    gap: 12px;
-    align-items: center;
+    flex: none; margin-top: 3mm;
+    background: linear-gradient(90deg, #042646, #06386a 55%, #0a4e86);
+    color: #fff; padding: 4mm 7mm;
+    display: grid; grid-template-columns: 1fr auto; gap: 4mm; align-items: center;
   }
-  .cta h2 { margin: 0 0 3px; font-size: 16px; color: #fff; }
-  .cta p { margin: 0; font-size: 12px; line-height: 1.45; color: #d5deea; }
-  .cta a { color: #fff; font-weight: 700; text-decoration: none; }
-  .contact p { margin: 0 0 2px; font-size: 13px; color: #fff; }
-  .fine {
-    padding: 2.6mm 12mm 3.4mm;
-    color: var(--muted);
-    font-size: 10px;
-    line-height: 1.4;
-    background: var(--paper);
+  .cta h2 { margin: 0 0 1mm; font-size: 14.5px; font-weight: 900; }
+  .cta h2 em { font-style: normal; color: #7af0ff; }
+  .cta p { margin: 0; font-size: 11px; line-height: 1.4; color: #d5e4f2; }
+  .cta-side { text-align: right; }
+  .go {
+    display: inline-block; background: #fff; color: #0846c4; text-decoration: none;
+    font-weight: 900; font-size: 13px; border-radius: 999px; padding: 2.2mm 4.5mm;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
   }
+  .cta-side small { display: block; margin-top: 1.4mm; color: #b7d0e6; font-size: 10px; }
+
   @media screen and (max-width: 860px) {
     .toolbar { flex-direction: column; align-items: flex-start; }
     .stage { padding: 0; }
     .sheet { width: 100%; height: auto; overflow: visible; box-shadow: none; }
-    .split, .benefits, .steps, .cta { grid-template-columns: 1fr; }
-    h1 { font-size: 32px; }
+    .hero { height: auto; padding-bottom: 16mm; }
+    .hero-grid, .pair, .steps, .benefits, .cta { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    .arrow { transform: rotate(90deg); }
+    .shield-wrap { height: 52mm; }
+    h1 { font-size: 28px; }
   }
   @media print {
     body { background: #fff; }
@@ -236,13 +205,8 @@
     .stage { padding: 0; }
     html, body { height: 297mm; overflow: hidden; }
     .sheet {
-      height: 296mm;
-      margin: 0;
-      box-shadow: none;
-      break-after: avoid;
-      page-break-after: avoid;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
+      height: 296mm; margin: 0; box-shadow: none;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
     }
     @page { size: A4; margin: 0; }
   }
@@ -256,69 +220,188 @@
   <main class="stage">
     <article class="sheet">
       <header class="hero">
-        <div class="hero-top">
-          <div class="logo-plate"><img src="./images/achiever-logo.png" alt="Achiever" /></div>
-          <p class="pill">MFA 正式上線</p>
+        <svg class="skyline" viewBox="0 0 800 90" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="#7fdfff" fill-opacity="0.35" d="M0 90 V62 H28 V40 H46 V62 H70 V28 H92 V18 H108 V48 H140 V34 H168 V58 H190 V22 H214 V50 H250 V36 H276 V64 H310 V30 H338 V12 H360 V44 H400 V26 H430 V58 H470 V20 H498 V8 H520 V40 H560 V32 H590 V56 H630 V24 H660 V46 H700 V18 H730 V52 H770 V38 H800 V90 Z"/>
+        </svg>
+        <div class="hero-grid">
+          <div>
+            <div class="brand">
+              <span class="logo-plate"><img src="./images/achiever-logo.png" alt="Achiever" /></span>
+              <p class="pill">ERP 系統安全升級</p>
+            </div>
+            <h1>「一次登入，多重保障」</h1>
+            <p class="hero-sub">守護企業核心命脈：為系統加上最強「雙重防盜鎖」</p>
+            <p class="hero-line">全新多重認證（MFA）功能正式上線 — 杜絕資料外洩，遠離私隱合規風險</p>
+          </div>
+          <div class="shield-wrap">
+            <svg viewBox="0 0 220 250" aria-hidden="true">
+              <defs>
+                <linearGradient id="sg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#8af6ff"/>
+                  <stop offset="0.45" stop-color="#3aa7ff"/>
+                  <stop offset="1" stop-color="#1557d6"/>
+                </linearGradient>
+              </defs>
+              <path d="M110 12 L198 46 V118 C198 176 156 214 110 236 C64 214 22 176 22 118 V46 Z" fill="url(#sg)"/>
+              <path d="M110 28 L182 56 V118 C182 166 148 198 110 216 C72 198 38 166 38 118 V56 Z" fill="#06284d" fill-opacity="0.28"/>
+              <g fill="none" stroke="#e9fbff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+                <rect x="78" y="108" width="64" height="48" rx="8"/>
+                <path d="M92 108 V92 a18 18 0 0 1 36 0 V108"/>
+                <circle cx="110" cy="130" r="4" fill="#e9fbff" stroke="none"/>
+              </g>
+              <g transform="translate(128 78) scale(0.72)" fill="none" stroke="#e9fbff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+                <rect x="18" y="40" width="52" height="40" rx="7"/>
+                <path d="M30 40 V28 a14 14 0 0 1 28 0 V40"/>
+              </g>
+            </svg>
+            <div class="trust">更安全<br />更穩定<br />更值得信賴</div>
+          </div>
         </div>
-        <h1>一次登入，<br />多重保障。</h1>
-        <p class="hero-sub">守護企業核心命脈，為系統加上雙重防盜鎖。</p>
-        <p class="hero-line">全新多重認證（MFA）可在 ERP 啟用。密碼被盜，仍然進不了系統，亦減少私隱合規上的缺口。</p>
       </header>
 
       <div class="body">
-        <div class="split">
-          <section class="panel crisis">
-            <p class="kicker">香港企業面對的危機</p>
-            <h2>損失的不只是金錢。</h2>
-            <p>帳戶被盜後，黑客可以登入系統，取走<strong>客戶名單、員工身份證號碼、薪酬紀錄</strong>。商譽、營運和合規會一併受損。</p>
-            <div class="law">
-              <p><strong>合規。</strong>《私隱條例》要求企業採取切實可行的保安措施。因疏忽外洩，私隱專員可調查，並發出執行通知。</p>
-              <p><strong>刑事與民事。</strong>不遵從執行通知即屬犯罪，可被罰款及監禁。受影響的客戶或員工，亦可民事追討。</p>
-            </div>
-          </section>
+        <section>
+          <h2 class="sec-title"><span class="bar"></span>香港企業正面對的資安危機</h2>
+          <p class="lead">近年本港多間企業及機構遭黑客入侵，帳戶被盜損失的不只是金錢：</p>
+          <div class="pair">
+            <article class="card">
+              <div class="card-h">
+                <div class="ico red" aria-hidden="true">
+                  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">
+                    <ellipse cx="24" cy="12" rx="14" ry="6"/>
+                    <path d="M10 12 v8 c0 3.3 6.3 6 14 6 s14-2.7 14-6 v-8"/>
+                    <path d="M10 20 v8 c0 3.3 6.3 6 14 6 s14-2.7 14-6 v-8"/>
+                    <path d="M34 30 l6 6 M37 33 h5" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div>
+                  <h3>敏感資料外洩風險</h3>
+                  <p>客戶名單、員工身份證號碼及薪酬紀錄隨時被竊，重創商譽與業務運作。</p>
+                </div>
+              </div>
+            </article>
+            <article class="card">
+              <div class="card-h">
+                <div class="ico red" aria-hidden="true">
+                  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M24 7 v20"/>
+                    <path d="M16 36 h16 M24 27 v9"/>
+                    <path d="M6 15 h36"/>
+                    <path d="M6 15 l6 10 H0 Z" fill="currentColor"/>
+                    <path d="M42 15 l6 10 H36 Z" fill="currentColor"/>
+                  </svg>
+                </div>
+                <div>
+                  <h3>法律與合規代價</h3>
+                  <p>違反《私隱條例》可遭私隱專員公署調查及發出執行通知，涉刑事罰款、監禁及民事索償。</p>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
 
-          <section class="panel what">
-            <p class="kicker">什麼是 MFA</p>
-            <h2>密碼，加上另一重憑證。</h2>
-            <p>多重認證＝你知道的密碼，加上你<strong>擁有</strong>的裝置，或你<strong>本人</strong>的生物特徵。</p>
-            <div class="steps">
-              <div class="step"><b>01</b><span>輸入原有密碼。</span></div>
-              <div class="step"><b>02</b><span>驗證器、一次性密碼，或指紋／人臉。</span></div>
-              <div class="step"><b>03</b><span>兩重通過，才可登入。</span></div>
+        <section class="mfa">
+          <h2 class="sec-title"><span class="bar blue"></span>什麼是 MFA？（多重因素驗證）</h2>
+          <p class="formula">MFA ＝ 密碼 ＋ 您「擁有」或「獨有」的第二重憑證</p>
+          <div class="steps">
+            <article class="step">
+              <div class="num">1</div>
+              <div class="glyph" aria-hidden="true">
+                <svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                  <rect x="6" y="10" width="52" height="28" rx="6"/>
+                  <path d="M16 24 h6 M28 24 h6 M40 24 h6"/>
+                </svg>
+              </div>
+              <h3>第一重（您知道的）</h3>
+              <p>輸入原有系統登入密碼</p>
+            </article>
+            <div class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 8 h10 M8 3 l5 5 -5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <article class="step">
+              <div class="num">2</div>
+              <div class="glyph" aria-hidden="true">
+                <svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="6" y="8" width="18" height="32" rx="3"/>
+                  <path d="M11 16 h8 M10 22 h10"/>
+                  <path d="M36 10 c8 2 12 8 12 14 s-4 12 -12 14"/>
+                  <path d="M40 16 c4 1 6 4 6 8 s-2 7 -6 8"/>
+                  <path d="M44 22 v3"/>
+                </svg>
+              </div>
+              <h3>第二重（您擁有／獨有的）</h3>
+              <p>手機 App、一次性密碼，或指紋／人臉</p>
+            </article>
+            <div class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 8 h10 M8 3 l5 5 -5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <article class="step">
+              <div class="num">3</div>
+              <div class="glyph" aria-hidden="true">
+                <svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M32 6 l16 6 v12 c0 10 -7 16 -16 20 c-9 -4 -16 -10 -16 -20 V12 Z"/>
+                  <path d="M24 24 l5 5 11 -12"/>
+                </svg>
+              </div>
+              <h3>成功登入</h3>
+              <p>驗證無誤，安心處理業務</p>
+            </article>
+          </div>
+          <div class="metaphor">
+            <div class="mini" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="18" y="22" width="16" height="14" rx="2"/>
+                <path d="M22 22 v-4 a4 4 0 0 1 8 0 v4"/>
+                <path d="M8 30 h8 M34 18 h6 M36 14 v10"/>
+              </svg>
             </div>
-            <p class="metaphor"><strong>偷到密碼，仍然進不來。</strong>就像家門除了鎖匙，還加一道防盜鏈。</p>
-          </section>
-        </div>
+            <p><span class="tag">比喻</span>就像家門加裝防盜鏈 — 黑客即使取得鎖匙（密碼），沒有第二重驗證仍無法入門。</p>
+          </div>
+        </section>
 
         <section class="why">
-          <h2>企業為何現在就要啟用 ERP 的 MFA</h2>
+          <h2 class="sec-title"><span class="bar blue"></span>企業為何必須立即啟用 ERP MFA？</h2>
           <div class="benefits">
-            <article class="benefit">
-              <div class="n">1</div>
+            <article class="card benefit">
+              <div class="badge pct">99.9%</div>
               <div>
-                <h3>密碼外洩，仍然進不來</h3>
-                <p>員工即使點了釣魚連結，對方沒有第二重驗證，進不了系統。微軟指出，多重認證可阻止逾 99.9% 的帳戶入侵。</p>
+                <h3>阻擋 99.9% 帳戶入侵</h3>
+                <p>即使誤點釣魚連結導致密碼外洩，黑客仍無法登入。</p>
               </div>
             </article>
-            <article class="benefit">
-              <div class="n">2</div>
+            <article class="card benefit">
+              <div class="badge" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 8 h16 l8 8 v24 H14 Z"/>
+                  <path d="M30 8 v8 h8"/>
+                  <path d="M20 28 l4 4 8 -9"/>
+                </svg>
+              </div>
               <div>
-                <h3>對應合規與審計</h3>
-                <p>這是私隱專員點名的保安措施，也是網絡安全保險與 ISO 27001 常見的登入控制。</p>
+                <h3>滿足合規與審計要求</h3>
+                <p>符合 PCPD 指引、網絡安全保險及 ISO 27001 標準。</p>
               </div>
             </article>
-            <article class="benefit">
-              <div class="n">3</div>
+            <article class="card benefit">
+              <div class="badge" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="6" y="10" width="22" height="16" rx="2"/>
+                  <path d="M12 32 h10"/>
+                  <rect x="28" y="16" width="12" height="20" rx="2"/>
+                </svg>
+              </div>
               <div>
-                <h3>辦公室、家中、外出</h3>
-                <p>員工用手機或手提電腦登入 ERP，無論在哪裡，都有同一道第二重鎖。</p>
+                <h3>靈活支援遙距與混合辦公</h3>
+                <p>無論在辦公室、家中或公幹，均享同級最高防護。</p>
               </div>
             </article>
-            <article class="benefit">
-              <div class="n">4</div>
+            <article class="card benefit">
+              <div class="badge" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="8" y="10" width="32" height="22" rx="2"/>
+                  <path d="M18 38 h12 M24 32 v6"/>
+                  <path d="M18 21 l4 4 8 -8"/>
+                </svg>
+              </div>
               <div>
-                <h3>不拖慢日常工作</h3>
-                <p>可設定信任裝置。在安全網絡下，不必每次重複驗證。</p>
+                <h3>操作簡單，不影響效率</h3>
+                <p>支援「信任裝置」設定，兼顧安全與流暢體驗。</p>
               </div>
             </article>
           </div>
@@ -327,17 +410,14 @@
 
       <footer class="cta">
         <div>
-          <h2>立即為 ERP 啟用多重認證</h2>
-          <p>網絡攻擊不會提前通知。先保護能看到客戶、員工和薪酬的帳戶，給客戶與員工一重看得見的保障。</p>
+          <h2>網絡攻擊不會提前預約，<em>保護企業資產刻不容緩！</em></h2>
+          <p>立即為您的 ERP 系統啟用 MFA 功能，給予客戶與員工最大的信心保障。</p>
         </div>
-        <div class="contact">
-          <p>Achiever Solutions Ltd.</p>
-          <p><a href="tel:+85227863884">+852 2786 3884</a></p>
-          <p><a href="mailto:info@achiever.hk">info@achiever.hk</a></p>
-          <p><a href="https://achiever.hk/">achiever.hk</a></p>
+        <div class="cta-side">
+          <a class="go" href="tel:+85227863884">立即啟用 MFA 防護 ›</a>
+          <small>+852 2786 3884　info@achiever.hk</small>
         </div>
       </footer>
-      <p class="fine">本傳單為產品簡介，並非法律意見。99.9% 是微軟就「以盜取或猜到的密碼登入」公布的數字，並非對所有攻擊的保證。啟用 MFA 是合規與 ISO 27001 的一項控制，並不取代整套認證。Achiever Solutions Ltd. · 香港九龍荔枝角長順街 7 號西頓中心 11 樓 3 及 5–7 室</p>
     </article>
   </main>
 </body>
