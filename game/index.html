@@ -66,8 +66,13 @@
       --hkbn: #ff5a14;
       --achiever: #1b2d6b;
       --brand-size: clamp(1.15rem, 2.8vw, 1.45rem);
-      display: inline-flex; align-items: center; gap: .38rem;
-      padding: 8px 14px 8px 16px;
+      --x-size: calc(var(--brand-size) * 1.2);
+      display: inline-flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: .45rem;
+      padding: 10px 16px;
       border-radius: 999px;
       background:
         linear-gradient(145deg, rgba(255,255,255,.96), rgba(255,236,245,.92));
@@ -76,58 +81,48 @@
         0 10px 28px rgba(225, 29, 108, .14),
         inset 0 1px 0 rgba(255,255,255,.9);
       position: relative;
-      animation: brandFloat 3.6s ease-in-out infinite;
     }
-    .brand-lockup .hkbn {
-      position: relative;
+    .brand-lockup .hkbn,
+    .brand-lockup .achiever {
+      display: flex;
+      align-items: center;
+      height: var(--brand-size);
       font-family: "Fredoka", var(--font-display), sans-serif;
       font-weight: 700;
       font-size: var(--brand-size);
       letter-spacing: .01em;
       line-height: 1;
+    }
+    .brand-lockup .hkbn {
       background: linear-gradient(115deg, #ff8a3d 0%, #ff5a14 45%, #e83a00 100%);
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    .brand-lockup .xmark {
-      position: relative;
-      flex: 0 0 auto;
-      align-self: center;
-      width: calc(var(--brand-size) * 1.35);
-      height: calc(var(--brand-size) * 1.35);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 .08em;
-      padding: 0;
-      background: none; border: 0; box-shadow: none;
-    }
-    .brand-lockup .xmark svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-      overflow: visible;
-      filter: drop-shadow(0 1px 0 rgba(27, 45, 107, .2));
-    }
     .brand-lockup .achiever {
-      position: relative;
-      font-family: "Fredoka", var(--font-display), sans-serif;
-      font-weight: 700;
-      font-size: var(--brand-size);
-      letter-spacing: .01em;
       color: var(--achiever);
-      line-height: 1;
     }
     .brand-lockup .achiever em {
       font-style: normal;
       background: linear-gradient(120deg, #1b2d6b, #3d5ccc);
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    @keyframes brandFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-3px); }
+    .brand-lockup .xmark {
+      flex: 0 0 auto;
+      width: var(--x-size);
+      height: var(--x-size);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+      padding: 0;
+      line-height: 0;
+      background: none;
+      border: 0;
     }
-    @media (prefers-reduced-motion: reduce) {
-      .brand-lockup { animation: none; }
+    .brand-lockup .xmark svg {
+      width: var(--x-size);
+      height: var(--x-size);
+      display: block;
+      flex: none;
     }
     @keyframes bounce {
       0%, 100% { transform: translateY(0); }
@@ -527,11 +522,11 @@
         <div class="brand-lockup" role="img" aria-label="HKBN × Achiever">
           <span class="hkbn">HKBN</span>
           <span class="xmark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 5 L19 19" fill="none" stroke="#1b2d6b" stroke-width="5.2" stroke-linecap="round" />
-              <path d="M19 5 L5 19" fill="none" stroke="#1b2d6b" stroke-width="5.2" stroke-linecap="round" />
-              <path d="M5 5 L19 19" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" />
-              <path d="M19 5 L5 19" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" />
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <path d="M6.5 6.5 L17.5 17.5" fill="none" stroke="#1b2d6b" stroke-width="4.5" stroke-linecap="round" />
+              <path d="M17.5 6.5 L6.5 17.5" fill="none" stroke="#1b2d6b" stroke-width="4.5" stroke-linecap="round" />
+              <path d="M6.5 6.5 L17.5 17.5" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" />
+              <path d="M17.5 6.5 L6.5 17.5" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" />
             </svg>
           </span>
           <span class="achiever"><em>Achiever</em></span>
