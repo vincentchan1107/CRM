@@ -295,6 +295,26 @@
       margin: 0 0 6px; font-family: var(--font-display); font-size: 1.2rem;
       display: flex; align-items: center; gap: 8px;
     }
+    .mikron-banner {
+      display: none; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin: 0 0 12px; padding: 10px 14px; border-radius: 16px;
+      background: linear-gradient(135deg, #fff3cd, #ffe0ec 55%, #e8f0ff);
+      border: 2px solid #f5c542;
+      box-shadow: 0 8px 22px rgba(245, 184, 66, .22);
+      font-family: var(--font-display); font-weight: 800; font-size: .95rem;
+      color: #9a3412;
+      animation: mikronGlow 2.2s ease-in-out infinite;
+    }
+    .mikron-banner.show { display: flex; }
+    .mikron-banner .tag {
+      background: linear-gradient(135deg, #ffd76a, #ff4d8d);
+      color: #fff; border-radius: 999px; padding: 4px 10px; font-size: .72rem;
+      letter-spacing: .02em;
+    }
+    @keyframes mikronGlow {
+      0%, 100% { box-shadow: 0 8px 22px rgba(245, 184, 66, .2); transform: scale(1); }
+      50% { box-shadow: 0 12px 28px rgba(255, 77, 141, .28); transform: scale(1.01); }
+    }
     .judge-chips {
       display: flex; flex-wrap: wrap; gap: 8px;
     }
@@ -303,11 +323,18 @@
       padding: 8px 14px; font-weight: 800; font-size: .8rem; cursor: pointer;
       color: var(--ink); transition: transform .2s ease, box-shadow .2s ease, background .25s ease;
     }
+    .judge-chip.mikron-chip {
+      border-style: solid; border-color: #f5c542;
+      background: linear-gradient(135deg, #fff8df, #ffe7f1);
+    }
     .judge-chip.done {
       background: linear-gradient(135deg, #ff7eb3, #ff4d8d); color: #fff;
       border: 1.5px solid transparent;
       box-shadow: 0 8px 18px rgba(255, 77, 141, .28);
       animation: chipPop .45s cubic-bezier(.2,.9,.3,1.2) both;
+    }
+    .judge-chip.mikron-chip.done {
+      background: linear-gradient(135deg, #f5c542, #ff4d8d);
     }
     @keyframes chipPop {
       from { transform: scale(.86); opacity: .5; }
@@ -451,6 +478,10 @@
       </div>
       <div class="judges-bar">
         <h3><span aria-hidden="true">🏅</span> 評審狀態</h3>
+        <div id="mikronBanner" class="mikron-banner" role="status">
+          <span class="tag">×2</span>
+          <span>特別評審：MIKRON（分數雙倍）</span>
+        </div>
         <p class="hint">有色 = 已提交 · 點擊可睇佢評咗邊四隊同分數</p>
         <div class="judge-chips" id="judgeChips"></div>
       </div>
@@ -730,9 +761,17 @@
           return { slot: i + 1, name: hit?.name || "" };
         });
       }
-      judges = jRes.data || [];
+      // 兼容未升級 DB 仍用 sopha 的情況
+      judges = (jRes.data || [])
+        .filter((j) => j.id !== "sopha")
+        .map((j) => (j.id === "sophia" ? { ...j, display_name: "SOPHIA" } : j));
+      if (!judges.some((j) => j.id === "sophia") && (jRes.data || []).some((j) => j.id === "sopha")) {
+        judges.push({ id: "sophia", display_name: "SOPHIA" });
+      }
       judges.sort((a, b) => JUDGE_ORDER.indexOf(a.id) - JUDGE_ORDER.indexOf(b.id));
-      scores = sRes.data || [];
+      scores = (sRes.data || []).map((s) => (
+        s.judge_id === "sopha" ? { ...s, judge_id: "sophia" } : s
+      ));
       if (cRes.data?.length) categories = cRes.data;
       if (mRes.data) {
         meta = {
@@ -758,13 +797,19 @@
       return n || `第 ${slot} 隊`;
     }
 
+    function scoreWeight(judgeId) {
+      // 捉景傷身：MIKRON 分數雙倍
+      return (isPhotoOpen() && judgeId === "mikron") ? 2 : 1;
+    }
+
     function totalsByTeam() {
       const map = new Map();
       for (let s = 1; s <= 8; s++) map.set(s, { slot: s, name: teamName(s), total: 0, count: 0 });
       for (const sc of activeScores()) {
         const row = map.get(Number(sc.team_slot));
         if (!row) continue;
-        row.total += Number(sc.score) || 0;
+        const raw = Number(sc.score) || 0;
+        row.total += raw * scoreWeight(sc.judge_id);
         row.count += 1;
       }
       return [...map.values()].sort((a, b) => b.total - a.total || a.slot - b.slot);
@@ -832,32 +877,43 @@
       prevDoneJudges = done;
       dashBooted = true;
 
+      const showMikron = isPhotoOpen();
+      $("mikronBanner").classList.toggle("show", showMikron);
+
       const chips = $("judgeChips");
       const list = visibleJudges();
-      chips.innerHTML = list.map((j) => `
-        <button type="button" class="judge-chip ${done.has(j.id) ? "done" : ""}" data-judge="${escapeHtml(j.id)}">
-          ${escapeHtml(j.display_name || j.id.toUpperCase())}${done.has(j.id) ? " ✓" : ""}
-        </button>
-      `).join("");
+      chips.innerHTML = list.map((j) => {
+        const isMikron = j.id === "mikron";
+        const label = isMikron ? "MIKRON ×2" : (j.display_name || j.id.toUpperCase());
+        return `
+        <button type="button" class="judge-chip ${isMikron ? "mikron-chip" : ""} ${done.has(j.id) ? "done" : ""}" data-judge="${escapeHtml(j.id)}">
+          ${escapeHtml(label)}${done.has(j.id) ? " ✓" : ""}
+        </button>`;
+      }).join("");
       chips.querySelectorAll("[data-judge]").forEach((btn) => {
         btn.onclick = () => openJudgeModal(btn.dataset.judge);
       });
       const doneN = [...done].length;
       const stateTxt = !cat ? "尚未開啟評分項目" : (open ? "評分進行中" : "評分已關閉");
-      $("dashSub").textContent = `${stateTxt} · 已評分評審 ${doneN} / ${list.length} · 只顯示頭四隊總分`;
+      const mikronNote = showMikron ? " · MIKRON 分數雙倍" : "";
+      $("dashSub").textContent = `${stateTxt} · 已評分評審 ${doneN} / ${list.length} · 只顯示頭四隊總分${mikronNote}`;
     }
 
     function openJudgeModal(judgeId) {
       const j = judges.find((x) => x.id === judgeId) || { id: judgeId, display_name: judgeId.toUpperCase() };
       const mine = activeScores().filter((s) => s.judge_id === judgeId).sort((a, b) => b.score - a.score || a.team_slot - b.team_slot);
       const cat = viewingCategory();
-      $("modalTitle").textContent = `${j.display_name} 的評分${cat ? `（${cat.name}）` : ""}`;
+      const weight = scoreWeight(judgeId);
+      $("modalTitle").textContent = `${j.display_name} 的評分${cat ? `（${cat.name}）` : ""}${weight > 1 ? " · 雙倍" : ""}`;
       if (!mine.length) {
         $("modalBody").innerHTML = `<p class="hint" style="margin:0">尚未提交評分</p>`;
       } else {
-        $("modalBody").innerHTML = mine.map((s) => `
-          <div class="row"><span>${escapeHtml(teamName(s.team_slot))}</span><strong>${s.score} 分</strong></div>
-        `).join("") + `<div class="row" style="border:0;margin-top:6px"><span>合計</span><strong>${mine.reduce((a, b) => a + (Number(b.score) || 0), 0)}</strong></div>`;
+        const rawSum = mine.reduce((a, b) => a + (Number(b.score) || 0), 0);
+        $("modalBody").innerHTML = mine.map((s) => {
+          const raw = Number(s.score) || 0;
+          const weighted = raw * weight;
+          return `<div class="row"><span>${escapeHtml(teamName(s.team_slot))}</span><strong>${raw}${weight > 1 ? ` → ${weighted}` : ""} 分</strong></div>`;
+        }).join("") + `<div class="row" style="border:0;margin-top:6px"><span>合計${weight > 1 ? "（雙倍後）" : ""}</span><strong>${rawSum * weight}</strong></div>`;
       }
       $("judgeModal").classList.remove("hidden");
     }
@@ -951,7 +1007,7 @@
       $("categorySetupGrid").innerHTML = list.map((c) => {
         const isOpen = meta.active_category_id === c.id;
         const scoreN = scores.filter((s) => s.category_id === c.id).length;
-        const mikronNote = c.special_mikron ? " · 含特別評審 MIKRON" : "";
+        const mikronNote = c.special_mikron ? " · 特別評審 MIKRON（分數雙倍）" : "";
         return `<div class="cat-card ${isOpen ? "open" : ""}" data-cat="${escapeHtml(c.id)}">
           <div>
             <div class="cat-name">${escapeHtml(c.name)}</div>
