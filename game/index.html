@@ -461,8 +461,8 @@
     <section id="view-dash">
       <div class="hero-title">
         <div class="live-pill"><i></i> LIVE 即時更新</div>
-        <h2 id="dashTitle">歡樂排行榜 · Top 4</h2>
-        <p id="dashSub">總分由高至低 · 只顯示頭四隊</p>
+        <h2 id="dashTitle">未有評分項目</h2>
+        <p id="dashSub">請喺活動設定開啟一個評分項目</p>
       </div>
       <div class="dash-stage">
         <div id="podium" class="podium"></div>
@@ -487,9 +487,8 @@
     <section id="view-judge" class="hidden">
       <div class="card" id="judgeLoginCard">
         <h2 style="margin:0 0 6px;font-family:var(--font-display)">評審登入</h2>
-        <p class="hint">例如 SOPHIA → ID <code>sophia</code> / 密碼 <code>sophia</code>（MIKRON 只限捉景傷身）</p>
-        <label class="field"><span>Login ID</span><input id="judgeId" autocomplete="username" placeholder="alex" /></label>
-        <label class="field"><span>密碼</span><input id="judgePw" type="password" autocomplete="current-password" placeholder="alex" /></label>
+        <label class="field"><span>Login ID</span><input id="judgeId" autocomplete="username" /></label>
+        <label class="field"><span>密碼</span><input id="judgePw" type="password" autocomplete="current-password" /></label>
         <button type="button" class="btn btn-pink" id="btnJudgeLogin">登入</button>
         <div id="judgeLoginMsg"></div>
       </div>
@@ -515,9 +514,8 @@
     <section id="view-setup" class="hidden">
       <div class="card" id="setupLoginCard">
         <h2 style="margin:0 0 6px;font-family:var(--font-display)">活動設定（管理員）</h2>
-        <p class="hint">臨時密碼：ID <code>setup</code> / 密碼 <code>setup</code></p>
-        <label class="field"><span>Admin ID</span><input id="setupId" placeholder="setup" /></label>
-        <label class="field"><span>密碼</span><input id="setupPw" type="password" placeholder="setup" /></label>
+        <label class="field"><span>Admin ID</span><input id="setupId" autocomplete="username" /></label>
+        <label class="field"><span>密碼</span><input id="setupPw" type="password" autocomplete="current-password" /></label>
         <button type="button" class="btn btn-pink" id="btnSetupLogin">進入設定</button>
       </div>
       <div class="card hidden" id="setupEditorCard">
@@ -817,13 +815,26 @@
     }
 
     function renderDashboard() {
-      const cat = viewingCategory();
       const open = isScoringOpen();
-      if (cat) {
-        $("dashTitle").textContent = `${cat.name} · Top 4`;
-      } else {
-        $("dashTitle").textContent = "歡樂排行榜 · Top 4";
+      const cat = open ? categoryById(meta.active_category_id) : null;
+
+      // 冇開啟任何項目時：只顯示「未有評分項目」
+      if (!open || !cat) {
+        $("dashTitle").textContent = "未有評分項目";
+        $("dashSub").textContent = "請喺活動設定開啟一個評分項目";
+        $("podium").innerHTML = "";
+        const empty = $("podiumEmpty");
+        empty.classList.remove("hidden");
+        empty.innerHTML = `<div class="big" aria-hidden="true">🎈✨🎉</div>未有評分項目`;
+        $("mikronBanner").classList.remove("show");
+        $("judgeChips").innerHTML = "";
+        prevScoreBySlot = {};
+        prevDoneJudges = new Set();
+        dashBooted = false;
+        return;
       }
+
+      $("dashTitle").textContent = `${cat.name} · Top 4`;
 
       const ranked = totalsByTeam().filter((t) => t.total > 0).slice(0, 4);
       const podium = $("podium");
@@ -836,9 +847,7 @@
       if (!ranked.length) {
         podium.innerHTML = "";
         empty.classList.remove("hidden");
-        empty.innerHTML = cat
-          ? `<div class="big" aria-hidden="true">🎈✨🎉</div>${open ? "仲未有分數 — 等評審開始打分啦！" : "此項目暫未有分數（評分已關閉）"}`
-          : `<div class="big" aria-hidden="true">🎈✨🎉</div>請喺活動設定開啟一個評分項目`;
+        empty.innerHTML = `<div class="big" aria-hidden="true">🎈✨🎉</div>仲未有分數 — 等評審開始打分啦！`;
       } else {
         empty.classList.add("hidden");
         podium.innerHTML = ranked.map((t, i) => {
@@ -889,9 +898,8 @@
         btn.onclick = () => openJudgeModal(btn.dataset.judge);
       });
       const doneN = [...done].length;
-      const stateTxt = !cat ? "尚未開啟評分項目" : (open ? "評分進行中" : "評分已關閉");
       const mikronNote = showMikron ? " · MIKRON 分數雙倍" : "";
-      $("dashSub").textContent = `${stateTxt} · 已評分評審 ${doneN} / ${list.length} · 只顯示頭四隊總分${mikronNote}`;
+      $("dashSub").textContent = `評分進行中 · 已評分評審 ${doneN} / ${list.length} · 只顯示頭四隊總分${mikronNote}`;
     }
 
     function openJudgeModal(judgeId) {
