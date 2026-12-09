@@ -43,10 +43,12 @@ create index if not exists crm_cases_caller_idx on public.crm_cases(caller);
 ## 臨時遊戲評分（獨立 · 唔影響 CRM）
 
 - 網址：https://achiever-ai.cloud/game/（或 `/game/index.html`）
-- 首次請喺 Supabase SQL Editor Run：[`supabase/game_scoring.sql`](https://github.com/vincentchan1107/CRM/blob/main/supabase/game_scoring.sql)
-- 只用 `game_teams` / `game_judges` / `game_scores` 三張表，唔會改 CRM 案件／分析資料
-- 組名設定：ID `setup` / 密碼 `setup`
-- 評審：ALEX、VINCENTW、DICK、BEN、HELEN、SOPHA、ROSALIND、ANDREW、VINCENTC（ID／密碼 = 小寫名字）
+- 請喺 Supabase SQL Editor Run（可重複）：[`supabase/game_scoring.sql`](https://github.com/vincentchan1107/CRM/blob/main/supabase/game_scoring.sql)
+- 只用 `game_*` 表（teams / judges / scores / categories / meta），唔會改 CRM 案件／分析資料
+- 活動設定：ID `setup` / 密碼 `setup` → 開啟／關閉／重置四個評分項目（同時只開一個）
+- 項目：我就是是主角、創意校服大匯演、最佳組別名稱、捉景傷身
+- 評審：ALEX、VINCENTW、DICK、BEN、HELEN、SOPHIA、ROSALIND、ANDREW、VINCENTC（ID／密碼 = 小寫名字）
+- 特別評審 MIKRON（`mikron`／`mikron`）：只喺「捉景傷身」開啟時出現喺 Dashboard／可登入
 
 ## 在瀏覽器打開（GitHub）
 
