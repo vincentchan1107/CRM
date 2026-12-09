@@ -439,7 +439,12 @@
     justify-content: center;
     gap: clamp(28px, 5vw, 72px);
   }
-  .logos img { height: min(200px, 28vh); width: auto; max-width: 42vw; object-fit: contain; }
+  .logos img {
+    width: min(480px, 32vw);
+    height: auto;
+    max-height: 36vh;
+    object-fit: contain;
+  }
   .logos .times {
     font-family: Manrope, sans-serif;
     font-weight: 800;
@@ -529,6 +534,7 @@
   @media (max-width: 980px) {
     .stat-hero, .quotes, .cases.c4, .cases.c3, .vids, .roster, .split, .logos { grid-template-columns: 1fr; }
     .logos { flex-direction: column; }
+    .logos img { width: min(420px, 78vw); }
     .inds { grid-template-columns: 1fr; grid-template-rows: none; }
     .side-stats { grid-template-rows: none; }
     .tiers { grid-template-columns: 1fr; }
