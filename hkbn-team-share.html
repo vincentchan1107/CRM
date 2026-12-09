@@ -272,7 +272,14 @@
     font-size: clamp(18px, 1.7vw, 26px);
     line-height: 1.55;
   }
-  .sols { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .case .foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .sols { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0; }
   .sol {
     font-size: clamp(14px, 1.25vw, 18px);
     font-weight: 700;
@@ -280,6 +287,16 @@
     padding: 8px 12px;
     background: #fff;
     color: var(--navy);
+  }
+  .price {
+    margin-left: auto;
+    font-family: Manrope, sans-serif;
+    font-weight: 800;
+    font-size: clamp(22px, 2vw, 34px);
+    letter-spacing: -.03em;
+    color: var(--orange-2);
+    white-space: nowrap;
+    line-height: 1;
   }
   .vids {
     display: grid;
@@ -633,7 +650,7 @@
           <span class="chip">餐飲</span>
         </header>
         <p>牛雜粉麵檔，3 間鋪，大約 50–60 人。老板而家要自己處理晒排更、計糧、報稅、入職離職等文書，工作量大，而且經常出錯。</p>
-        <div class="sols"><span class="sol">人力資源管理系統 HRMS</span></div>
+        <div class="foot"><div class="sols"><span class="sol">人力資源管理系統 HRMS</span></div><div class="price">$160,000</div></div>
       </article>
       <article class="case">
         <header>
@@ -641,15 +658,15 @@
           <span class="chip">物業管理</span>
         </header>
         <p>客人有幾幢物業同迷你倉。舊系統用咗十幾年，好多功能做唔到需求，亦浪費好多時間用人手做報表。</p>
-        <div class="sols"><span class="sol">物業管理系統 PPMS</span></div>
+        <div class="foot"><div class="sols"><span class="sol">物業管理系統 PPMS</span></div><div class="price">$380,000</div></div>
       </article>
       <article class="case">
         <header>
-          <h2>SING DIGITAL · VINCENT</h2>
+          <h2>SING DIGITAL</h2>
           <span class="chip">市場推廣</span>
         </header>
         <p>做 media，喺香港新建立 office。而家未有系統，想輕鬆分析每一個項目嘅 P&amp;L，同時要管理計糧、計假。</p>
-        <div class="sols"><span class="sol">項目管理系統 PMS</span><span class="sol">人力資源管理系統 HRMS</span></div>
+        <div class="foot"><div class="sols"><span class="sol">項目管理系統 PMS</span><span class="sol">人力資源管理系統 HRMS</span></div><div class="price">$150,000</div></div>
       </article>
       <article class="case">
         <header>
@@ -657,7 +674,7 @@
           <span class="chip">餐飲</span>
         </header>
         <p>深水埗一間好出名嘅小炒大排檔，大約 50 人。老板唔想再用太多時間處理計糧、報稅、入職離職等文書工作。</p>
-        <div class="sols"><span class="sol">人力資源管理系統 HRMS</span></div>
+        <div class="foot"><div class="sols"><span class="sol">人力資源管理系統 HRMS</span></div><div class="price">$150,000</div></div>
       </article>
     </div>
   </section>
@@ -672,7 +689,7 @@
           <span class="chip">零售</span>
         </header>
         <p>門市以前開手寫單，冇系統。難逐張入返機，亦難 real time 睇庫存。每月埋數困難，更加難計到 P&amp;L。</p>
-        <div class="sols"><span class="sol">ERP 企業資源管理系統</span><span class="sol">人力資源管理系統 HRMS</span></div>
+        <div class="foot"><div class="sols"><span class="sol">ERP 企業資源管理系統</span><span class="sol">人力資源管理系統 HRMS</span></div><div class="price">$220,000</div></div>
       </article>
       <article class="case">
         <header>
@@ -680,7 +697,7 @@
           <span class="chip">工程</span>
         </header>
         <p>主要做工程，用大量手寫同 Excel。好難追蹤每一個 project 嘅實時 P&amp;L。工程收款涉及 retention，而家經常遺漏收款。</p>
-        <div class="sols"><span class="sol">項目管理系統 PMS</span></div>
+        <div class="foot"><div class="sols"><span class="sol">項目管理系統 PMS</span></div><div class="price">$220,000</div></div>
       </article>
       <article class="case">
         <header>
@@ -688,7 +705,7 @@
           <span class="chip">通宵更</span>
         </header>
         <p>舊系統處理唔到通宵更，排更亦好難用。另外要用太多時間處理計糧、報稅，又經常出錯。</p>
-        <div class="sols"><span class="sol">人力資源管理系統 HRMS</span></div>
+        <div class="foot"><div class="sols"><span class="sol">人力資源管理系統 HRMS</span></div><div class="price">$220,000</div></div>
       </article>
     </div>
   </section>
