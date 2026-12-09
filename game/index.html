@@ -92,30 +92,21 @@
       position: relative;
       flex: 0 0 auto;
       align-self: center;
-      /* 固定盒高等於字高，強制 × 置中 */
       width: calc(var(--brand-size) * 1.35);
-      height: var(--brand-size);
-      display: grid;
-      place-items: center;
-      margin: 0;
+      height: calc(var(--brand-size) * 1.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 .08em;
       padding: 0;
       background: none; border: 0; box-shadow: none;
-      font-size: 0;
-      line-height: 0;
-      overflow: visible;
     }
-    .brand-lockup .xmark::before {
-      content: "×";
-      font-family: "Fredoka", var(--font-display), sans-serif;
-      font-weight: 700;
-      font-size: calc(var(--brand-size) * 1.9);
-      line-height: 1;
-      color: #fff;
-      -webkit-text-stroke: 2px #1b2d6b;
-      paint-order: stroke fill;
-      text-shadow: 0 1px 0 rgba(27, 45, 107, .2);
-      /* 光學中心：× 字形本身偏下，再上移 */
-      transform: translateY(-0.12em);
+    .brand-lockup .xmark svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+      filter: drop-shadow(0 1px 0 rgba(27, 45, 107, .2));
     }
     .brand-lockup .achiever {
       position: relative;
@@ -534,7 +525,14 @@
       <div class="brand">
         <div class="brand-lockup" role="img" aria-label="HKBN × Achiever">
           <span class="hkbn">HKBN</span>
-          <span class="xmark" aria-hidden="true"></span>
+          <span class="xmark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 5 L19 19" fill="none" stroke="#1b2d6b" stroke-width="5.2" stroke-linecap="round" />
+              <path d="M19 5 L5 19" fill="none" stroke="#1b2d6b" stroke-width="5.2" stroke-linecap="round" />
+              <path d="M5 5 L19 19" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" />
+              <path d="M19 5 L5 19" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" />
+            </svg>
+          </span>
           <span class="achiever"><em>Achiever</em></span>
         </div>
       </div>
