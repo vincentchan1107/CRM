@@ -40,6 +40,14 @@ create index if not exists crm_cases_caller_idx on public.crm_cases(caller);
 - 新增 `company_sales`（本公司銷售員：Vincent／Tim／Andrew／Kelly／Sophia；`ricoh_sales` 仍係 Partner Sales）
 - 允許 `close_reason = won`（成功簽單）
 
+## 臨時遊戲評分（獨立 · 唔影響 CRM）
+
+- 網址：https://achiever-ai.cloud/game/（或 `/game/index.html`）
+- 首次請喺 Supabase SQL Editor Run：[`supabase/game_scoring.sql`](https://github.com/vincentchan1107/CRM/blob/main/supabase/game_scoring.sql)
+- 只用 `game_teams` / `game_judges` / `game_scores` 三張表，唔會改 CRM 案件／分析資料
+- 組名設定：ID `setup` / 密碼 `setup`
+- 評審：ALEX、VINCENTW、DICK、BEN、HELEN、SOPHA、ROSALIND、ANDREW、VINCENTC（ID／密碼 = 小寫名字）
+
 ## 在瀏覽器打開（GitHub）
 
 正式站（只跟 `main`，merge 後先會更新）：
