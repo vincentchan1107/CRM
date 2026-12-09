@@ -91,6 +91,7 @@
       position: relative;
       display: inline-flex; align-items: center; justify-content: center;
       flex: 0 0 auto;
+      align-self: center;
       font-family: "Fredoka", var(--font-display), sans-serif;
       font-weight: 700;
       font-size: clamp(1.35rem, 3.2vw, 1.7rem);
@@ -101,7 +102,9 @@
       text-shadow: 0 2px 0 rgba(27, 45, 107, .25);
       background: none; border: 0; box-shadow: none;
       width: auto; height: auto; border-radius: 0;
-      margin: 0 .06em;
+      margin: 0 .1em;
+      /* × 字形偏下，上移至兩字垂直中線 */
+      transform: translateY(-0.22em);
     }
     .brand-lockup .achiever {
       position: relative;
