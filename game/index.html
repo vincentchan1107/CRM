@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="../images/achiever-icon.png?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -62,15 +62,73 @@
     .brand {
       display: flex; align-items: center; gap: 12px;
     }
-    .brand-logo {
-      display: block; height: clamp(40px, 7vw, 56px); width: auto; max-width: min(340px, 70vw);
-      object-fit: contain; object-position: left center;
-      filter: drop-shadow(0 6px 14px rgba(15, 40, 80, .1));
-      background: #fff; border-radius: 10px; padding: 4px 10px;
+    .brand-lockup {
+      --hkbn: #ff5a14;
+      --achiever: #1b2d6b;
+      display: inline-flex; align-items: center; gap: .42rem;
+      padding: 8px 14px 8px 16px;
+      border-radius: 999px;
+      background:
+        linear-gradient(145deg, rgba(255,255,255,.96), rgba(255,236,245,.92));
+      border: 1.5px solid rgba(255, 140, 180, .55);
+      box-shadow:
+        0 10px 28px rgba(225, 29, 108, .14),
+        inset 0 1px 0 rgba(255,255,255,.9);
+      position: relative;
+      overflow: hidden;
+      animation: brandFloat 3.6s ease-in-out infinite;
     }
-    .sr-only {
-      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-      overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    .brand-lockup::before {
+      content: "";
+      position: absolute; inset: -40% auto auto -10%;
+      width: 70%; height: 90%;
+      background: radial-gradient(circle, rgba(255, 180, 80, .22), transparent 65%);
+      pointer-events: none;
+    }
+    .brand-lockup .hkbn {
+      position: relative;
+      font-family: "Bebas Neue", var(--font-display), sans-serif;
+      font-size: clamp(1.55rem, 3.6vw, 2.05rem);
+      letter-spacing: .08em;
+      line-height: 1;
+      background: linear-gradient(115deg, #ff8a3d 0%, #ff5a14 45%, #e83a00 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      text-shadow: 0 10px 24px rgba(255, 90, 20, .18);
+    }
+    .brand-lockup .xmark {
+      position: relative;
+      width: 1.55rem; height: 1.55rem; border-radius: 50%;
+      display: grid; place-items: center; flex: 0 0 auto;
+      font-family: var(--font-display); font-weight: 800; font-size: .95rem;
+      color: #fff;
+      background: linear-gradient(145deg, #ff8fb8, #ff4d8d 55%, #7ec8ff);
+      box-shadow: 0 6px 14px rgba(255, 77, 141, .35);
+      animation: xPulse 2.4s ease-in-out infinite;
+    }
+    .brand-lockup .achiever {
+      position: relative;
+      font-family: "Fredoka", var(--font-display), sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.15rem, 2.8vw, 1.45rem);
+      letter-spacing: .01em;
+      color: var(--achiever);
+      line-height: 1;
+    }
+    .brand-lockup .achiever em {
+      font-style: normal;
+      background: linear-gradient(120deg, #1b2d6b, #3d5ccc);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    @keyframes brandFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes xPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 6px 14px rgba(255, 77, 141, .32); }
+      50% { transform: scale(1.08); box-shadow: 0 8px 18px rgba(126, 200, 255, .4); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .brand-lockup, .brand-lockup .xmark { animation: none; }
     }
     @keyframes bounce {
       0%, 100% { transform: translateY(0); }
@@ -440,8 +498,11 @@
   <div class="wrap">
     <div class="topbar">
       <div class="brand">
-        <img class="brand-logo" src="../images/hkbn-achiever-brand.png" alt="HKBN × Achiever" />
-        <h1 class="sr-only">HKBN × Achiever</h1>
+        <div class="brand-lockup" role="img" aria-label="HKBN × Achiever">
+          <span class="hkbn">HKBN</span>
+          <span class="xmark" aria-hidden="true">×</span>
+          <span class="achiever"><em>Achiever</em></span>
+        </div>
       </div>
       <div class="nav" id="mainNav">
         <button type="button" data-view="dash" class="active">Dashboard</button>
