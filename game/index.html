@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Achiever 遊戲評分</title>
+  <link rel="icon" type="image/png" href="../images/achiever-icon.png?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --pink: #ff4d8d;
+      --pink-deep: #e11d6c;
+      --pink-soft: #ffe0ec;
+      --pink-wash: #fff5f9;
+      --candy: #ff8fb8;
+      --lemon: #ffe566;
+      --mint: #7dffa8;
+      --sky: #7ec8ff;
+      --ink: #4a1840;
+      --muted: #9a5a7c;
+      --card: rgba(255, 255, 255, 0.88);
+      --shadow: 0 18px 50px rgba(225, 29, 108, 0.18);
+      --radius: 22px;
+      --font-display: "Fredoka", "Nunito", system-ui, sans-serif;
+      --font-body: "Nunito", "Fredoka", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: var(--font-body);
+      color: var(--ink);
+      background:
+        radial-gradient(900px 520px at 8% -10%, rgba(255, 143, 184, 0.55), transparent 55%),
+        radial-gradient(800px 480px at 110% 0%, rgba(126, 200, 255, 0.35), transparent 50%),
+        radial-gradient(700px 420px at 50% 110%, rgba(255, 229, 102, 0.35), transparent 55%),
+        linear-gradient(165deg, #fff7fb 0%, #ffe8f2 42%, #fff9fc 100%);
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "✦  ★  ♥  ✦  ★  ♥  ✦  ★";
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      opacity: .07; font-size: 2rem; letter-spacing: 1.2em;
+      transform: rotate(-12deg) scale(1.4); white-space: pre-wrap;
+      animation: floaty 18s linear infinite;
+    }
+    @keyframes floaty {
+      from { transform: rotate(-12deg) translateY(0) scale(1.4); }
+      to { transform: rotate(-12deg) translateY(-40px) scale(1.4); }
+    }
+    .wrap {
+      position: relative; z-index: 1;
+      width: min(1080px, calc(100% - 28px));
+      margin: 0 auto; padding: 22px 0 48px;
+    }
+    .topbar {
+      display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      align-items: center; margin-bottom: 18px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .brand .mark {
+      width: 48px; height: 48px; border-radius: 16px;
+      background: linear-gradient(145deg, #ff8fb8, #ff4d8d);
+      box-shadow: 0 10px 24px rgba(255, 77, 141, .35);
+      display: grid; place-items: center; color: #fff; font-size: 1.4rem;
+      animation: bounce 1.8s ease-in-out infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .brand h1 {
+      margin: 0; font-family: var(--font-display); font-size: clamp(1.35rem, 3vw, 1.85rem);
+      letter-spacing: .02em;
+    }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: .82rem; font-weight: 700; }
+    .nav {
+      display: flex; gap: 8px; flex-wrap: wrap;
+    }
+    .nav button, .btn {
+      border: 0; cursor: pointer; font-family: inherit; font-weight: 800;
+      border-radius: 999px; padding: 10px 16px; font-size: .85rem;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .nav button {
+      background: rgba(255,255,255,.7); color: var(--ink); border: 1px solid #ffc2d8;
+    }
+    .nav button.active, .btn-pink {
+      background: linear-gradient(135deg, #ff7eb3, #ff4d8d);
+      color: #fff; box-shadow: 0 10px 24px rgba(255, 77, 141, .28);
+    }
+    .btn-ghost {
+      background: #fff; color: var(--pink-deep); border: 1px solid #ffc2d8;
+    }
+    .btn-ink {
+      background: #4a1840; color: #fff;
+    }
+    .btn:hover, .nav button:hover { transform: translateY(-1px); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+    .card {
+      background: var(--card); border: 1px solid #ffd0e2; border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 18px 18px 16px; backdrop-filter: blur(10px);
+    }
+    .hidden { display: none !important; }
+    .alert {
+      border-radius: 14px; padding: 10px 12px; font-weight: 700; font-size: .85rem;
+      margin: 10px 0;
+    }
+    .alert.ok { background: #e8fff1; color: #0f7a45; }
+    .alert.warn { background: #fff3d6; color: #9a6700; }
+    .alert.err { background: #ffe4ea; color: #b42318; }
+    .alert.info { background: var(--pink-soft); color: var(--pink-deep); }
+    .toast {
+      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+      background: #4a1840; color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-weight: 800; font-size: .85rem; opacity: 0; pointer-events: none;
+      transition: .25s ease; z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Dashboard */
+    .hero-title {
+      text-align: center; margin: 8px 0 18px;
+    }
+    .hero-title h2 {
+      margin: 0; font-family: var(--font-display); font-size: clamp(1.6rem, 4vw, 2.4rem);
+      background: linear-gradient(120deg, #ff4d8d, #ff8fb8 50%, #7ec8ff);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero-title p { margin: 6px 0 0; color: var(--muted); font-weight: 700; }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #fff; border: 1px solid #ffc2d8; border-radius: 999px;
+      padding: 4px 10px; font-size: .72rem; font-weight: 800; color: var(--pink-deep);
+    }
+    .live-pill i {
+      width: 8px; height: 8px; border-radius: 50%; background: #22c55e;
+      box-shadow: 0 0 0 0 rgba(34,197,94,.5); animation: pulse 1.4s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(34,197,94,.45); }
+      70% { box-shadow: 0 0 0 8px rgba(34,197,94,0); }
+      100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+    }
+    .podium {
+      display: grid; grid-template-columns: 1fr 1.15fr 1fr 1fr; gap: 12px; margin-bottom: 16px;
+    }
+    @media (max-width: 820px) { .podium { grid-template-columns: 1fr 1fr; } }
+    .podium-card {
+      position: relative; overflow: hidden;
+      border-radius: 20px; padding: 16px 14px 14px;
+      background: linear-gradient(160deg, #fff, #ffe7f1);
+      border: 1px solid #ffc2d8;
+      min-height: 150px;
+      animation: popIn .45s ease both;
+    }
+    .podium-card:nth-child(1) { background: linear-gradient(160deg, #fff7cc, #ffe0ec); border-color: #ffd36b; }
+    .podium-card:nth-child(2) { background: linear-gradient(160deg, #fff, #ffe0ec); }
+    .podium-card:nth-child(3) { background: linear-gradient(160deg, #fff, #e8f6ff); border-color: #9ed4ff; }
+    .podium-card:nth-child(4) { background: linear-gradient(160deg, #fff, #e9ffe8); border-color: #9cf0b4; }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(12px) scale(.98); }
+      to { opacity: 1; transform: none; }
+    }
+    .podium-card .rank {
+      font-family: var(--font-display); font-size: 2rem; color: var(--pink);
+      line-height: 1;
+    }
+    .podium-card .name {
+      margin-top: 8px; font-size: 1.15rem; font-weight: 800; word-break: break-word;
+    }
+    .podium-card .score {
+      margin-top: 10px; font-family: var(--font-display); font-size: 2rem; color: var(--pink-deep);
+    }
+    .podium-card .meta { color: var(--muted); font-size: .75rem; font-weight: 700; }
+    .empty-podium {
+      text-align: center; padding: 28px 12px; color: var(--muted); font-weight: 700;
+    }
+    .judges-bar {
+      margin-top: 8px;
+    }
+    .judges-bar h3 {
+      margin: 0 0 10px; font-family: var(--font-display); font-size: 1.15rem;
+    }
+    .judge-chips {
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .judge-chip {
+      border: 1px solid #ffc2d8; background: #fff; border-radius: 999px;
+      padding: 8px 12px; font-weight: 800; font-size: .8rem; cursor: pointer;
+      color: var(--ink);
+    }
+    .judge-chip.done {
+      background: linear-gradient(135deg, #ff7eb3, #ff4d8d); color: #fff; border-color: transparent;
+    }
+    .judge-chip:hover { transform: translateY(-1px); }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(74, 24, 64, .35);
+      display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 40;
+    }
+    .modal {
+      width: min(420px, 100%); background: #fff; border-radius: 22px; padding: 18px;
+      box-shadow: var(--shadow); border: 1px solid #ffd0e2;
+    }
+    .modal h3 { margin: 0 0 8px; font-family: var(--font-display); }
+    .modal .row {
+      display: flex; justify-content: space-between; gap: 10px;
+      padding: 8px 0; border-bottom: 1px dashed #ffe0ec; font-weight: 700;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field span { font-size: .75rem; font-weight: 800; color: var(--muted); }
+    .field input, .field select {
+      border: 1px solid #ffc2d8; border-radius: 14px; padding: 11px 12px;
+      font: inherit; background: #fff; color: var(--ink);
+    }
+    .team-setup-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px;
+    }
+    .team-setup-grid label {
+      display: flex; flex-direction: column; gap: 6px;
+      background: #fff7fb; border: 1px solid #ffd0e2; border-radius: 16px; padding: 10px;
+      font-weight: 800; font-size: .78rem;
+    }
+    .score-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px;
+    }
+    .score-card {
+      border: 2px solid #ffd0e2; border-radius: 18px; padding: 12px;
+      background: #fff; cursor: pointer; transition: .15s ease;
+    }
+    .score-card.selected {
+      border-color: var(--pink); background: linear-gradient(160deg, #fff, #ffe7f1);
+      box-shadow: 0 10px 28px rgba(255, 77, 141, .18);
+      transform: translateY(-2px);
+    }
+    .score-card.disabled { opacity: .45; pointer-events: none; }
+    .score-card .tname { font-weight: 800; font-size: .95rem; margin-bottom: 8px; }
+    .score-card select {
+      width: 100%; border: 1px solid #ffc2d8; border-radius: 12px; padding: 8px 10px; font: inherit;
+    }
+    .hint { color: var(--muted); font-size: .78rem; font-weight: 700; margin: 0 0 12px; }
+    .sql-box {
+      margin-top: 12px; padding: 12px; border-radius: 14px; background: #fff7fb; border: 1px dashed #ffb3d0;
+      font-size: .78rem; font-weight: 700; color: var(--muted);
+    }
+    .sql-box a { color: var(--pink-deep); }
+    .footer-note {
+      text-align: center; margin-top: 18px; color: var(--muted); font-size: .75rem; font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">🎉</div>
+        <div>
+          <h1>Achiever 遊戲評分</h1>
+          <p>臨時活動 · 獨立 DB · 唔影響 CRM</p>
+        </div>
+      </div>
+      <div class="nav" id="mainNav">
+        <button type="button" data-view="dash" class="active">Dashboard</button>
+        <button type="button" data-view="judge">評審評分</button>
+        <button type="button" data-view="setup">組名設定</button>
+      </div>
+    </div>
+
+    <div id="dbBanner" class="alert warn hidden">
+      尚未建立遊戲資料表。請喺 Supabase SQL Editor Run
+      <a href="https://github.com/vincentchan1107/CRM/blob/main/supabase/game_scoring.sql" target="_blank" rel="noopener">supabase/game_scoring.sql</a>
+      後撳「重新檢查」。
+      <div style="margin-top:8px"><button type="button" class="btn btn-ghost" id="btnRecheckDb">重新檢查</button></div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <section id="view-dash">
+      <div class="hero-title">
+        <div class="live-pill"><i></i> LIVE 實時更新</div>
+        <h2>歡樂排行榜 · Top 4</h2>
+        <p id="dashSub">總分由高至低 · 只顯示頭四隊</p>
+      </div>
+      <div class="card">
+        <div id="podium" class="podium"></div>
+        <div id="podiumEmpty" class="empty-podium hidden">仲未有分數 — 等評審開始打分啦！</div>
+      </div>
+      <div class="card judges-bar" style="margin-top:14px">
+        <h3>評審狀態</h3>
+        <p class="hint">有色 = 已提交 · 點擊可睇佢評咗邊四隊同分數</p>
+        <div class="judge-chips" id="judgeChips"></div>
+      </div>
+    </section>
+
+    <!-- JUDGE -->
+    <section id="view-judge" class="hidden">
+      <div class="card" id="judgeLoginCard">
+        <h2 style="margin:0 0 6px;font-family:var(--font-display)">評審登入</h2>
+        <p class="hint">例如 ALEX → ID <code>alex</code> / 密碼 <code>alex</code></p>
+        <label class="field"><span>Login ID</span><input id="judgeId" autocomplete="username" placeholder="alex" /></label>
+        <label class="field"><span>密碼</span><input id="judgePw" type="password" autocomplete="current-password" placeholder="alex" /></label>
+        <button type="button" class="btn btn-pink" id="btnJudgeLogin">登入</button>
+        <div id="judgeLoginMsg"></div>
+      </div>
+      <div class="card hidden" id="judgeScoreCard">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:end">
+          <div>
+            <h2 style="margin:0;font-family:var(--font-display)">你好，<span id="judgeHello">—</span></h2>
+            <p class="hint">請揀 <strong>剛好 4 隊</strong>，每隊 1–10 分（10 最高），確認後<strong>不可更改</strong></p>
+          </div>
+          <button type="button" class="btn btn-ghost" id="btnJudgeLogout">登出</button>
+        </div>
+        <div id="judgeDoneBanner" class="alert ok hidden">你已提交評分，唔可以再改。多謝！</div>
+        <div class="score-grid" id="scoreGrid"></div>
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="btn btn-pink" id="btnSubmitScores">確認提交（4 隊）</button>
+          <span class="hint" id="pickCount" style="margin:0">已揀 0 / 4</span>
+        </div>
+        <div id="judgeScoreMsg"></div>
+      </div>
+    </section>
+
+    <!-- SETUP -->
+    <section id="view-setup" class="hidden">
+      <div class="card" id="setupLoginCard">
+        <h2 style="margin:0 0 6px;font-family:var(--font-display)">組名設定（管理員）</h2>
+        <p class="hint">臨時密碼：ID <code>setup</code> / 密碼 <code>setup</code></p>
+        <label class="field"><span>Admin ID</span><input id="setupId" placeholder="setup" /></label>
+        <label class="field"><span>密碼</span><input id="setupPw" type="password" placeholder="setup" /></label>
+        <button type="button" class="btn btn-pink" id="btnSetupLogin">進入設定</button>
+      </div>
+      <div class="card hidden" id="setupEditorCard">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:end">
+          <div>
+            <h2 style="margin:0;font-family:var(--font-display)">八隊組名</h2>
+            <p class="hint">儲存後 Dashboard／評分頁即時更新</p>
+          </div>
+          <button type="button" class="btn btn-ghost" id="btnSetupLogout">離開</button>
+        </div>
+        <div class="team-setup-grid" id="teamSetupGrid"></div>
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-pink" id="btnSaveTeams">儲存組名</button>
+        </div>
+        <div id="setupMsg"></div>
+        <div class="sql-box">
+          首次使用請 Run SQL：
+          <a href="https://raw.githubusercontent.com/vincentchan1107/CRM/main/supabase/game_scoring.sql" target="_blank" rel="noopener">game_scoring.sql (Raw)</a>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer-note">本頁獨立於 CRM · 只用 game_* 資料表</p>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div class="modal-bg hidden" id="judgeModal">
+    <div class="modal">
+      <h3 id="modalTitle">評審詳情</h3>
+      <div id="modalBody"></div>
+      <div style="margin-top:12px;text-align:right">
+        <button type="button" class="btn btn-ghost" id="btnCloseModal">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://xdjzkcqhwamfajsjyclq.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhkanprY3Fod2FtZmFqc2p5Y2xxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyMTMzNjksImV4cCI6MjA5Mjc4OTM2OX0.-jQ0kcFD5CYWejJsg54BWogvr_upKwKWeDSaungnAo8";
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const JUDGE_ORDER = ["alex", "vincentw", "dick", "ben", "helen", "sopha", "rosalind", "andrew", "vincentc"];
+    let teams = Array.from({ length: 8 }, (_, i) => ({ slot: i + 1, name: "" }));
+    let judges = [];
+    let scores = [];
+    let dbReady = false;
+    let view = "dash";
+    let judgeSession = null;
+    let setupOk = false;
+    let picks = {}; // slot -> score
+    let channel = null;
+
+    const $ = (id) => document.getElementById(id);
+    const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function showView(name) {
+      view = name;
+      ["dash", "judge", "setup"].forEach((v) => {
+        const el = $(`view-${v}`);
+        if (el) el.classList.toggle("hidden", v !== name);
+      });
+      document.querySelectorAll("#mainNav [data-view]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.view === name);
+      });
+      if (name === "judge") renderJudgePanel();
+      if (name === "setup") renderSetupPanel();
+      if (name === "dash") renderDashboard();
+      try { history.replaceState(null, "", name === "dash" ? location.pathname : `${location.pathname}#${name}`); } catch (_) {}
+    }
+
+    async function probeDb() {
+      const { error } = await db.from("game_teams").select("slot").limit(1);
+      dbReady = !error;
+      $("dbBanner").classList.toggle("hidden", dbReady);
+      return dbReady;
+    }
+
+    async function loadAll() {
+      if (!(await probeDb())) {
+        renderDashboard();
+        return;
+      }
+      const [tRes, jRes, sRes] = await Promise.all([
+        db.from("game_teams").select("slot,name").order("slot"),
+        db.from("game_judges").select("id,display_name").order("display_name"),
+        db.from("game_scores").select("judge_id,team_slot,score,created_at"),
+      ]);
+      if (tRes.data?.length) {
+        teams = Array.from({ length: 8 }, (_, i) => {
+          const hit = tRes.data.find((x) => x.slot === i + 1);
+          return { slot: i + 1, name: hit?.name || "" };
+        });
+      }
+      judges = jRes.data || [];
+      // keep preferred order
+      judges.sort((a, b) => JUDGE_ORDER.indexOf(a.id) - JUDGE_ORDER.indexOf(b.id));
+      scores = sRes.data || [];
+      renderDashboard();
+      if (view === "judge") renderJudgePanel();
+      if (view === "setup") renderSetupPanel();
+    }
+
+    function teamName(slot) {
+      const t = teams.find((x) => x.slot === Number(slot));
+      const n = (t?.name || "").trim();
+      return n || `第 ${slot} 隊`;
+    }
+
+    function totalsByTeam() {
+      const map = new Map();
+      for (let s = 1; s <= 8; s++) map.set(s, { slot: s, name: teamName(s), total: 0, count: 0 });
+      for (const sc of scores) {
+        const row = map.get(Number(sc.team_slot));
+        if (!row) continue;
+        row.total += Number(sc.score) || 0;
+        row.count += 1;
+      }
+      return [...map.values()].sort((a, b) => b.total - a.total || a.slot - b.slot);
+    }
+
+    function judgeDoneSet() {
+      const counts = {};
+      for (const sc of scores) counts[sc.judge_id] = (counts[sc.judge_id] || 0) + 1;
+      return new Set(Object.keys(counts).filter((id) => counts[id] >= 4));
+    }
+
+    function renderDashboard() {
+      const ranked = totalsByTeam().filter((t) => t.total > 0).slice(0, 4);
+      const podium = $("podium");
+      const empty = $("podiumEmpty");
+      if (!ranked.length) {
+        podium.innerHTML = "";
+        empty.classList.remove("hidden");
+      } else {
+        empty.classList.add("hidden");
+        podium.innerHTML = ranked.map((t, i) => `
+          <div class="podium-card" style="animation-delay:${i * 60}ms">
+            <div class="rank">#${i + 1}</div>
+            <div class="name">${escapeHtml(t.name)}</div>
+            <div class="score">${t.total}</div>
+            <div class="meta">${t.count} 票 · 總分</div>
+          </div>
+        `).join("");
+      }
+
+      const done = judgeDoneSet();
+      const chips = $("judgeChips");
+      const list = judges.length ? judges : JUDGE_ORDER.map((id) => ({ id, display_name: id.toUpperCase() }));
+      chips.innerHTML = list.map((j) => `
+        <button type="button" class="judge-chip ${done.has(j.id) ? "done" : ""}" data-judge="${escapeHtml(j.id)}">
+          ${escapeHtml(j.display_name || j.id.toUpperCase())}${done.has(j.id) ? " ✓" : ""}
+        </button>
+      `).join("");
+      chips.querySelectorAll("[data-judge]").forEach((btn) => {
+        btn.onclick = () => openJudgeModal(btn.dataset.judge);
+      });
+      const doneN = [...done].length;
+      $("dashSub").textContent = `已評分評審 ${doneN} / ${list.length} · 只顯示頭四隊總分`;
+    }
+
+    function openJudgeModal(judgeId) {
+      const j = judges.find((x) => x.id === judgeId) || { id: judgeId, display_name: judgeId.toUpperCase() };
+      const mine = scores.filter((s) => s.judge_id === judgeId).sort((a, b) => b.score - a.score || a.team_slot - b.team_slot);
+      $("modalTitle").textContent = `${j.display_name} 的評分`;
+      if (!mine.length) {
+        $("modalBody").innerHTML = `<p class="hint" style="margin:0">尚未提交評分</p>`;
+      } else {
+        $("modalBody").innerHTML = mine.map((s) => `
+          <div class="row"><span>${escapeHtml(teamName(s.team_slot))}</span><strong>${s.score} 分</strong></div>
+        `).join("") + `<div class="row" style="border:0;margin-top:6px"><span>合計</span><strong>${mine.reduce((a, b) => a + (Number(b.score) || 0), 0)}</strong></div>`;
+      }
+      $("judgeModal").classList.remove("hidden");
+    }
+
+    function renderJudgePanel() {
+      const logged = !!judgeSession;
+      $("judgeLoginCard").classList.toggle("hidden", logged);
+      $("judgeScoreCard").classList.toggle("hidden", !logged);
+      if (!logged) return;
+      $("judgeHello").textContent = judgeSession.display_name;
+      const already = scores.filter((s) => s.judge_id === judgeSession.id);
+      const submitted = already.length >= 4;
+      $("judgeDoneBanner").classList.toggle("hidden", !submitted);
+      $("btnSubmitScores").disabled = submitted;
+      if (submitted) {
+        picks = {};
+        already.forEach((s) => { picks[s.team_slot] = s.score; });
+      }
+      const selectedSlots = Object.keys(picks).map(Number);
+      $("scoreGrid").innerHTML = teams.map((t) => {
+        const selected = selectedSlots.includes(t.slot);
+        const canSelect = submitted || selected || selectedSlots.length < 4;
+        const opts = Array.from({ length: 10 }, (_, i) => {
+          const v = i + 1;
+          return `<option value="${v}" ${Number(picks[t.slot]) === v ? "selected" : ""}>${v}</option>`;
+        }).join("");
+        return `<div class="score-card ${selected ? "selected" : ""} ${!canSelect ? "disabled" : ""}" data-slot="${t.slot}">
+          <div class="tname">${escapeHtml(teamName(t.slot))}</div>
+          <label class="field" style="margin:0"><span>分數（1–10）</span>
+            <select data-score-slot="${t.slot}" ${submitted ? "disabled" : ""}>${opts}</select>
+          </label>
+        </div>`;
+      }).join("");
+
+      $("scoreGrid").querySelectorAll(".score-card").forEach((card) => {
+        card.onclick = (e) => {
+          if (submitted) return;
+          if (e.target.tagName === "SELECT") return;
+          const slot = Number(card.dataset.slot);
+          if (picks[slot] != null) {
+            delete picks[slot];
+          } else {
+            if (Object.keys(picks).length >= 4) {
+              toast("最多只可揀 4 隊");
+              return;
+            }
+            picks[slot] = Number(card.querySelector("select")?.value) || 10;
+          }
+          renderJudgePanel();
+        };
+      });
+      $("scoreGrid").querySelectorAll("select[data-score-slot]").forEach((sel) => {
+        sel.onchange = () => {
+          const slot = Number(sel.dataset.scoreSlot);
+          if (picks[slot] == null && Object.keys(picks).length >= 4) {
+            toast("請先點選隊伍（最多 4 隊）");
+            renderJudgePanel();
+            return;
+          }
+          picks[slot] = Number(sel.value) || 1;
+          renderJudgePanel();
+        };
+      });
+      $("pickCount").textContent = `已揀 ${Object.keys(picks).length} / 4`;
+    }
+
+    function renderSetupPanel() {
+      $("setupLoginCard").classList.toggle("hidden", setupOk);
+      $("setupEditorCard").classList.toggle("hidden", !setupOk);
+      if (!setupOk) return;
+      $("teamSetupGrid").innerHTML = teams.map((t) => `
+        <label>第 ${t.slot} 隊
+          <input data-team-slot="${t.slot}" value="${escapeHtml(t.name)}" placeholder="輸入組名" maxlength="40" />
+        </label>
+      `).join("");
+    }
+
+    async function submitScores() {
+      if (!judgeSession) return;
+      const entries = Object.entries(picks);
+      if (entries.length !== 4) {
+        $("judgeScoreMsg").innerHTML = `<div class="alert err">請剛好揀 4 隊再提交</div>`;
+        return;
+      }
+      for (const [, score] of entries) {
+        const n = Number(score);
+        if (!Number.isFinite(n) || n < 1 || n > 10) {
+          $("judgeScoreMsg").innerHTML = `<div class="alert err">分數必須係 1–10</div>`;
+          return;
+        }
+      }
+      const existing = scores.filter((s) => s.judge_id === judgeSession.id);
+      if (existing.length >= 4) {
+        $("judgeScoreMsg").innerHTML = `<div class="alert warn">你已提交過，不可更改</div>`;
+        renderJudgePanel();
+        return;
+      }
+      $("btnSubmitScores").disabled = true;
+      const rows = entries.map(([slot, score]) => ({
+        judge_id: judgeSession.id,
+        team_slot: Number(slot),
+        score: Number(score),
+      }));
+      const { error } = await db.from("game_scores").insert(rows);
+      if (error) {
+        $("judgeScoreMsg").innerHTML = `<div class="alert err">提交失敗：${escapeHtml(error.message)}</div>`;
+        $("btnSubmitScores").disabled = false;
+        return;
+      }
+      toast("已提交評分！Dashboard 會即時更新");
+      $("judgeScoreMsg").innerHTML = `<div class="alert ok">提交成功，多謝你的評分</div>`;
+      await loadAll();
+      showView("dash");
+    }
+
+    async function saveTeams() {
+      const inputs = [...document.querySelectorAll("#teamSetupGrid [data-team-slot]")];
+      const rows = inputs.map((inp) => ({
+        slot: Number(inp.dataset.teamSlot),
+        name: String(inp.value || "").trim(),
+        updated_at: new Date().toISOString(),
+      }));
+      const { error } = await db.from("game_teams").upsert(rows, { onConflict: "slot" });
+      if (error) {
+        $("setupMsg").innerHTML = `<div class="alert err">儲存失敗：${escapeHtml(error.message)}</div>`;
+        return;
+      }
+      teams = rows.map((r) => ({ slot: r.slot, name: r.name }));
+      $("setupMsg").innerHTML = `<div class="alert ok">組名已儲存</div>`;
+      toast("組名已更新");
+      renderDashboard();
+    }
+
+    function bindRealtime() {
+      if (channel) {
+        try { db.removeChannel(channel); } catch (_) {}
+      }
+      channel = db.channel("game-live")
+        .on("postgres_changes", { event: "*", schema: "public", table: "game_scores" }, () => loadAll())
+        .on("postgres_changes", { event: "*", schema: "public", table: "game_teams" }, () => loadAll())
+        .subscribe();
+    }
+
+    // events
+    document.querySelectorAll("#mainNav [data-view]").forEach((btn) => {
+      btn.onclick = () => showView(btn.dataset.view);
+    });
+    $("btnRecheckDb").onclick = () => loadAll();
+    $("btnCloseModal").onclick = () => $("judgeModal").classList.add("hidden");
+    $("judgeModal").onclick = (e) => { if (e.target === $("judgeModal")) $("judgeModal").classList.add("hidden"); };
+
+    $("btnJudgeLogin").onclick = async () => {
+      const id = String($("judgeId").value || "").trim().toLowerCase();
+      const pw = String($("judgePw").value || "").trim().toLowerCase();
+      if (!id || !pw) {
+        $("judgeLoginMsg").innerHTML = `<div class="alert err">請輸入 ID 同密碼</div>`;
+        return;
+      }
+      if (!dbReady) {
+        $("judgeLoginMsg").innerHTML = `<div class="alert warn">請先建立資料表</div>`;
+        return;
+      }
+      const { data, error } = await db.from("game_judges").select("id,display_name,password_plain").eq("id", id).maybeSingle();
+      if (error || !data || String(data.password_plain).toLowerCase() !== pw) {
+        $("judgeLoginMsg").innerHTML = `<div class="alert err">登入失敗，請檢查 ID／密碼</div>`;
+        return;
+      }
+      judgeSession = { id: data.id, display_name: data.display_name };
+      picks = {};
+      sessionStorage.setItem("game_judge", JSON.stringify(judgeSession));
+      $("judgeLoginMsg").innerHTML = "";
+      toast(`歡迎 ${data.display_name}`);
+      renderJudgePanel();
+    };
+    $("btnJudgeLogout").onclick = () => {
+      judgeSession = null;
+      picks = {};
+      sessionStorage.removeItem("game_judge");
+      renderJudgePanel();
+    };
+    $("btnSubmitScores").onclick = () => submitScores();
+
+    $("btnSetupLogin").onclick = () => {
+      const id = String($("setupId").value || "").trim().toLowerCase();
+      const pw = String($("setupPw").value || "").trim().toLowerCase();
+      if (id === "setup" && pw === "setup") {
+        setupOk = true;
+        sessionStorage.setItem("game_setup_ok", "1");
+        renderSetupPanel();
+        toast("已進入組名設定");
+      } else {
+        toast("管理員密碼不正確");
+      }
+    };
+    $("btnSetupLogout").onclick = () => {
+      setupOk = false;
+      sessionStorage.removeItem("game_setup_ok");
+      renderSetupPanel();
+    };
+    $("btnSaveTeams").onclick = () => saveTeams();
+
+    // boot
+    try {
+      const raw = sessionStorage.getItem("game_judge");
+      if (raw) judgeSession = JSON.parse(raw);
+    } catch (_) {}
+    setupOk = sessionStorage.getItem("game_setup_ok") === "1";
+    const hash = (location.hash || "").replace("#", "");
+    if (["dash", "judge", "setup"].includes(hash)) view = hash;
+    showView(view);
+    loadAll().then(bindRealtime);
+  </script>
+</body>
+</html>
