@@ -71,9 +71,9 @@
   }
   h1 .x, .cross .x { color: var(--orange); font-weight: 500; padding: 0 .12em; }
   .lead {
-    max-width: 920px;
+    max-width: 1180px;
     margin: 18px 0 0;
-    font-size: clamp(16px, 1.7vw, 22px);
+    font-size: clamp(22px, 2.15vw, 32px);
     line-height: 1.65;
     color: var(--muted);
   }
@@ -112,8 +112,8 @@
     border: 1px solid var(--line);
     background: var(--card);
     border-radius: 999px;
-    padding: 8px 14px;
-    font-size: 14px;
+    padding: 12px 18px;
+    font-size: clamp(16px, 1.4vw, 20px);
     color: var(--ink);
   }
   .grow { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -167,7 +167,7 @@
     letter-spacing: -.03em;
     line-height: 1;
   }
-  .stat span { margin-top: 6px; color: var(--muted); font-size: 15px; }
+  .stat span { margin-top: 8px; color: var(--muted); font-size: clamp(16px, 1.4vw, 22px); }
   .trip {
     margin-top: 12px;
     padding: 16px 20px;
@@ -177,7 +177,7 @@
     gap: 16px;
     background: linear-gradient(90deg, rgba(243, 111, 33, .18), rgba(255, 255, 255, .04));
   }
-  .trip strong { font-size: clamp(18px, 2vw, 26px); }
+  .trip strong { font-size: clamp(22px, 2.2vw, 32px); }
   .trip .people {
     font-family: Manrope, sans-serif;
     font-weight: 800;
@@ -204,7 +204,7 @@
     font-weight: 800;
     letter-spacing: .08em;
     color: var(--orange-2);
-    font-size: 13px;
+    font-size: 16px;
   }
   .tier .cases {
     margin-top: 18px;
@@ -219,7 +219,7 @@
     font-family: Manrope, sans-serif;
     font-weight: 700;
     letter-spacing: .14em;
-    font-size: 13px;
+    font-size: 16px;
     color: var(--muted);
   }
   .tier .heads {
@@ -241,37 +241,43 @@
     border-left: 3px solid var(--orange);
     background: rgba(255, 255, 255, .04);
     border-radius: 0 16px 16px 0;
-    font-size: clamp(15px, 1.45vw, 18px);
+    font-size: clamp(20px, 1.9vw, 28px);
     line-height: 1.55;
   }
   .cases {
     display: grid;
-    gap: 12px;
-    margin-top: 18px;
-    align-content: start;
+    gap: 14px;
+    margin-top: 14px;
+    flex: 1;
+    min-height: 0;
   }
   .cases.c4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
-  .cases.c3 { grid-template-columns: repeat(3, 1fr); }
-  .case { padding: 16px 16px 14px; display: flex; flex-direction: column; min-height: 0; }
-  .case header { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
-  .case h2 { margin: 0; font-size: clamp(16px, 1.5vw, 22px); line-height: 1.25; }
+  .cases.c3 { grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr; }
+  .case { padding: 18px 20px 16px; display: flex; flex-direction: column; min-height: 0; }
+  .case header { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .case h2 { margin: 0; font-size: clamp(20px, 1.8vw, 28px); line-height: 1.25; }
   .chip {
     flex: none;
     border-radius: 999px;
-    padding: 4px 10px;
-    font-size: 12px;
+    padding: 6px 12px;
+    font-size: clamp(14px, 1.2vw, 18px);
     font-weight: 700;
     background: rgba(243, 111, 33, .16);
     color: var(--orange-2);
     border: 1px solid rgba(243, 111, 33, .35);
   }
-  .case p { margin: 10px 0 0; color: var(--muted); font-size: clamp(13px, 1.15vw, 15.5px); line-height: 1.55; }
-  .sols { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .case p {
+    margin: auto 0;
+    color: var(--muted);
+    font-size: clamp(18px, 1.7vw, 26px);
+    line-height: 1.55;
+  }
+  .sols { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
   .sol {
-    font-size: 12px;
+    font-size: clamp(14px, 1.25vw, 18px);
     font-weight: 700;
     border-radius: 999px;
-    padding: 5px 9px;
+    padding: 8px 12px;
     background: #fff;
     color: var(--navy);
   }
@@ -315,10 +321,16 @@
     box-shadow: 0 10px 24px rgba(243, 111, 33, .35);
   }
   .play svg { margin-left: 3px; }
-  .vid p { margin: 0; padding: 12px 18px 8px; color: var(--muted); font-size: clamp(14px, 1.25vw, 16.5px); line-height: 1.6; }
+  .vid p {
+    margin: auto 0;
+    padding: 8px 28px;
+    color: var(--muted);
+    font-size: clamp(20px, 1.9vw, 30px);
+    line-height: 1.65;
+  }
   .vid .stage {
-    margin-top: auto;
-    min-height: 148px;
+    margin-top: 0;
+    min-height: 120px;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -328,7 +340,7 @@
     background: linear-gradient(180deg, transparent, rgba(243, 111, 33, .14));
     border-top: 1px solid var(--line);
     color: var(--ink);
-    font-size: 14px;
+    font-size: clamp(16px, 1.4vw, 20px);
   }
   .roster {
     display: flex;
@@ -343,10 +355,10 @@
     margin: 6px 0 0;
     color: var(--orange-2);
     font-weight: 700;
-    font-size: clamp(15px, 1.35vw, 18px);
+    font-size: clamp(18px, 1.6vw, 24px);
     line-height: 1.45;
   }
-  .roster-lead .blurb { color: var(--muted); font-size: 16px; line-height: 1.5; margin: 8px 0 0; }
+  .roster-lead .blurb { color: var(--muted); font-size: clamp(18px, 1.6vw, 24px); line-height: 1.5; margin: 8px 0 0; }
   .inds {
     flex: 1;
     min-height: 0;
@@ -362,7 +374,7 @@
     justify-content: center;
   }
   .ind b { display: block; font-size: clamp(24px, 2.4vw, 36px); line-height: 1.2; }
-  .ind span { display: block; margin-top: 8px; color: var(--muted); font-size: clamp(16px, 1.55vw, 22px); line-height: 1.45; }
+  .ind span { display: block; margin-top: 10px; color: var(--muted); font-size: clamp(18px, 1.75vw, 26px); line-height: 1.45; }
   .won { color: var(--good); font-size: clamp(13px, 1.2vw, 16px); font-weight: 700; letter-spacing: .06em; }
   .split {
     display: grid;
@@ -372,8 +384,9 @@
     flex: 1;
     min-height: 0;
   }
-  .points { display: grid; gap: 10px; margin-top: 18px; }
-  .point { padding: 14px 16px; font-size: 16px; line-height: 1.45; }
+  .split > div:first-child { display: flex; flex-direction: column; min-height: 0; }
+  .points { flex: 1; display: grid; grid-template-rows: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+  .point { padding: 14px 18px; font-size: clamp(18px, 1.6vw, 24px); line-height: 1.45; display: flex; align-items: center; }
   .point b { color: var(--orange-2); margin-right: 8px; font-family: Manrope, sans-serif; }
   .playcard {
     border: 1px solid var(--line);
@@ -402,7 +415,7 @@
     box-shadow: 0 16px 40px rgba(243, 111, 33, .35);
   }
   .playcard h2 { margin: 0 0 6px; font-size: 28px; }
-  .playcard p { margin: 0; color: var(--muted); }
+  .playcard p { margin: 0; color: var(--muted); font-size: clamp(16px, 1.4vw, 22px); }
   .qa {
     flex: 1;
     display: flex;
@@ -512,7 +525,7 @@
     font-weight: 700;
     cursor: pointer;
   }
-  .sub { margin: 8px 0 0; color: var(--muted); font-size: clamp(15px, 1.5vw, 18px); }
+  .sub { margin: 8px 0 0; color: var(--muted); font-size: clamp(18px, 1.7vw, 26px); }
   @media (max-width: 980px) {
     .stat-hero, .quotes, .cases.c4, .cases.c3, .vids, .roster, .split, .logos { grid-template-columns: 1fr; }
     .logos { flex-direction: column; }
@@ -525,7 +538,8 @@
   @media (max-height: 760px) and (min-width: 981px) {
     .num { font-size: 92px; }
     .tier .cases { font-size: 48px; }
-    .case p, .vid p { font-size: 13.5px; }
+    .case p { font-size: 18px; }
+    .vid p { font-size: 20px; }
   }
 </style>
 </head>
