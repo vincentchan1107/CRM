@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>HKBN × ACHIEVER 團隊分享</title>
+<link rel="icon" type="image/png" href="./images/achiever-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #071018;
+    --bg-2: #102033;
+    --ink: #f7f4ee;
+    --muted: #b7c3d1;
+    --faint: #8ea0b4;
+    --orange: #f36f21;
+    --orange-2: #ffb07a;
+    --navy: #003d69;
+    --card: rgba(255, 255, 255, .055);
+    --line: rgba(255, 255, 255, .12);
+    --good: #7dcea0;
+    --shadow: 0 24px 60px rgba(0, 0, 0, .28);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    overflow: hidden;
+  }
+  button { font: inherit; color: inherit; }
+  .deck { height: 100%; position: relative; }
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    padding: clamp(22px, 3.2vh, 40px) clamp(28px, 4vw, 72px) 78px;
+    background:
+      radial-gradient(900px 480px at 100% -10%, rgba(243, 111, 33, .22), transparent 55%),
+      radial-gradient(700px 420px at -10% 110%, rgba(0, 90, 150, .35), transparent 50%),
+      linear-gradient(165deg, #071018 0%, #0c1a2b 58%, #071018 100%);
+    overflow: auto;
+  }
+  .slide.on { display: flex; }
+  .slide.light {
+    background:
+      radial-gradient(800px 420px at 50% 120%, rgba(243, 111, 33, .12), transparent 60%),
+      linear-gradient(180deg, #f7f9fc 0%, #eef3f8 100%);
+    color: #072033;
+  }
+  .kicker {
+    margin: 0 0 10px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    font-family: Manrope, "Noto Sans TC", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--orange-2);
+  }
+  .slide.light .kicker { color: var(--orange); }
+  h1 {
+    margin: 0;
+    font-size: clamp(34px, 4.6vw, 68px);
+    line-height: 1.12;
+    font-weight: 700;
+    letter-spacing: -.02em;
+  }
+  h1 .x, .cross .x { color: var(--orange); font-weight: 500; padding: 0 .12em; }
+  .lead {
+    max-width: 920px;
+    margin: 18px 0 0;
+    font-size: clamp(16px, 1.7vw, 22px);
+    line-height: 1.65;
+    color: var(--muted);
+  }
+  .cross {
+    margin: 8px 0 0;
+    font-size: clamp(26px, 3.2vw, 44px);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .brandpill {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: #fff;
+    border-radius: 999px;
+    padding: 8px 16px 8px 14px;
+    margin-bottom: 22px;
+    width: fit-content;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .18);
+  }
+  .brandpill img { height: 28px; width: auto; display: block; }
+  .brandpill span {
+    color: var(--orange);
+    font-family: Manrope, sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+  }
+  .topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 28px;
+  }
+  .topics span {
+    border: 1px solid var(--line);
+    background: var(--card);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .grow { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .stat-hero {
+    display: grid;
+    grid-template-columns: 1.15fr .85fr;
+    gap: 18px;
+    margin-top: 22px;
+    flex: 1;
+    min-height: 0;
+  }
+  .hero-num, .trip, .stat, .tier, .case, .vid, .ind, .point {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+  }
+  .hero-num {
+    padding: clamp(18px, 3vh, 36px);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-num::after {
+    content: "";
+    position: absolute;
+    right: -40px;
+    top: -50px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(243, 111, 33, .45), transparent 68%);
+  }
+  .num {
+    font-family: Manrope, sans-serif;
+    font-weight: 800;
+    letter-spacing: -.04em;
+    line-height: .9;
+    font-size: clamp(72px, 10vw, 148px);
+    position: relative;
+  }
+  .num em { font-style: normal; color: var(--orange); }
+  .num-label { position: relative; margin-top: 10px; font-size: clamp(18px, 2vw, 26px); color: var(--muted); }
+  .side-stats { display: grid; grid-template-rows: repeat(3, 1fr); gap: 12px; }
+  .stat { padding: 14px 18px; display: flex; flex-direction: column; justify-content: center; }
+  .stat b {
+    font-family: Manrope, sans-serif;
+    font-size: clamp(28px, 3vw, 42px);
+    font-weight: 800;
+    letter-spacing: -.03em;
+    line-height: 1;
+  }
+  .stat span { margin-top: 6px; color: var(--muted); font-size: 15px; }
+  .trip {
+    margin-top: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: linear-gradient(90deg, rgba(243, 111, 33, .18), rgba(255, 255, 255, .04));
+  }
+  .trip strong { font-size: clamp(18px, 2vw, 26px); }
+  .trip .people {
+    font-family: Manrope, sans-serif;
+    font-weight: 800;
+    font-size: clamp(32px, 4vw, 52px);
+    color: var(--orange-2);
+    white-space: nowrap;
+  }
+  .trip .people small { font-size: .42em; margin-left: 4px; color: var(--ink); font-weight: 700; }
+  .tiers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 18px;
+    flex: 1;
+    min-height: 0;
+  }
+  .tier { padding: 18px 18px 16px; display: flex; flex-direction: column; }
+  .tier.hot {
+    background: linear-gradient(180deg, rgba(243, 111, 33, .22), rgba(255, 255, 255, .04));
+    border-color: rgba(243, 111, 33, .45);
+  }
+  .tier .tag {
+    font-family: Manrope, sans-serif;
+    font-weight: 800;
+    letter-spacing: .08em;
+    color: var(--orange-2);
+    font-size: 13px;
+  }
+  .tier .cases {
+    margin-top: 18px;
+    font-family: Manrope, sans-serif;
+    font-weight: 800;
+    font-size: clamp(48px, 5.6vw, 84px);
+    letter-spacing: -.04em;
+    line-height: .9;
+  }
+  .tier .unit {
+    margin-top: 6px;
+    font-family: Manrope, sans-serif;
+    font-weight: 700;
+    letter-spacing: .14em;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .tier .heads {
+    margin-top: auto;
+    padding-top: 18px;
+    font-size: clamp(26px, 2.6vw, 36px);
+    font-weight: 700;
+  }
+  .tier .heads span { color: var(--muted); font-size: .62em; font-weight: 500; margin-left: 6px; }
+  .quotes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .quotes p {
+    margin: 0;
+    padding: 14px 16px;
+    border-left: 3px solid var(--orange);
+    background: rgba(255, 255, 255, .04);
+    border-radius: 0 16px 16px 0;
+    font-size: clamp(15px, 1.45vw, 18px);
+    line-height: 1.55;
+  }
+  .cases {
+    display: grid;
+    gap: 12px;
+    margin-top: 18px;
+    align-content: start;
+  }
+  .cases.c4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+  .cases.c3 { grid-template-columns: repeat(3, 1fr); }
+  .case { padding: 16px 16px 14px; display: flex; flex-direction: column; min-height: 0; }
+  .case header { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .case h2 { margin: 0; font-size: clamp(16px, 1.5vw, 22px); line-height: 1.25; }
+  .chip {
+    flex: none;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(243, 111, 33, .16);
+    color: var(--orange-2);
+    border: 1px solid rgba(243, 111, 33, .35);
+  }
+  .case p { margin: 10px 0 0; color: var(--muted); font-size: clamp(13px, 1.15vw, 15.5px); line-height: 1.55; }
+  .sols { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .sol {
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 5px 9px;
+    background: #fff;
+    color: var(--navy);
+  }
+  .vids {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 18px;
+    align-content: stretch;
+    flex: 1;
+    min-height: 0;
+  }
+  .vid {
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform .18s ease, border-color .18s ease;
+  }
+  .vid:hover, .playcard:hover { transform: translateY(-2px); border-color: rgba(243, 111, 33, .55); }
+  .vid .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 16px 0;
+  }
+  .vid h2 { margin: 0; font-size: clamp(22px, 2.4vw, 34px); }
+  .play {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--orange);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    flex: none;
+    box-shadow: 0 10px 24px rgba(243, 111, 33, .35);
+  }
+  .play svg { margin-left: 3px; }
+  .vid p { margin: 0; padding: 12px 18px 8px; color: var(--muted); font-size: clamp(14px, 1.25vw, 16.5px); line-height: 1.6; }
+  .vid .stage {
+    margin-top: auto;
+    min-height: 148px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 18px;
+    background: linear-gradient(180deg, transparent, rgba(243, 111, 33, .14));
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+    font-size: 14px;
+  }
+  .roster {
+    display: grid;
+    grid-template-columns: .82fr 1.18fr;
+    gap: 16px;
+    margin-top: 16px;
+    flex: 1;
+    min-height: 0;
+  }
+  .roster-lead {
+    padding: 8px 8px 0 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .hotline {
+    margin: 8px 0 0;
+    color: var(--orange-2);
+    font-weight: 700;
+    font-size: clamp(15px, 1.4vw, 18px);
+    line-height: 1.5;
+  }
+  .roster-lead .blurb { color: var(--muted); font-size: 16px; line-height: 1.6; margin: 16px 0 0; }
+  .inds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start; }
+  .ind { padding: 14px 14px 12px; }
+  .ind b { display: block; font-size: 16px; }
+  .ind span { display: block; margin-top: 6px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+  .won { color: var(--good); font-size: 11px; font-weight: 700; letter-spacing: .06em; }
+  .split {
+    display: grid;
+    grid-template-columns: 1.05fr .95fr;
+    gap: 18px;
+    margin-top: 16px;
+    flex: 1;
+    min-height: 0;
+  }
+  .points { display: grid; gap: 10px; margin-top: 18px; }
+  .point { padding: 14px 16px; font-size: 16px; line-height: 1.45; }
+  .point b { color: var(--orange-2); margin-right: 8px; font-family: Manrope, sans-serif; }
+  .playcard {
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(420px 240px at 50% 42%, rgba(243, 111, 33, .38), transparent 62%),
+      linear-gradient(160deg, #10263c, #0b1726);
+    border-radius: 24px;
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    text-align: center;
+    min-height: 240px;
+  }
+  .playcard .bigplay {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: var(--orange);
+    display: grid;
+    place-items: center;
+    margin-bottom: 18px;
+    box-shadow: 0 16px 40px rgba(243, 111, 33, .35);
+  }
+  .playcard h2 { margin: 0 0 6px; font-size: 28px; }
+  .playcard p { margin: 0; color: var(--muted); }
+  .qa {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .qa h1 { font-size: clamp(64px, 10vw, 140px); letter-spacing: -.04em; }
+  .qa .en {
+    font-family: Manrope, sans-serif;
+    font-weight: 800;
+    font-size: clamp(28px, 4vw, 56px);
+    color: var(--orange);
+    margin-top: 8px;
+  }
+  .logos {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(28px, 5vw, 72px);
+  }
+  .logos img { height: min(200px, 28vh); width: auto; max-width: 42vw; object-fit: contain; }
+  .logos .times {
+    font-family: Manrope, sans-serif;
+    font-weight: 800;
+    font-size: clamp(48px, 7vw, 96px);
+    color: var(--orange);
+    line-height: 1;
+  }
+  .chrome {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 22px 14px;
+    background: linear-gradient(180deg, transparent, rgba(5, 10, 16, .78) 40%);
+    pointer-events: none;
+  }
+  body.light-on .chrome { background: linear-gradient(180deg, transparent, rgba(238, 243, 248, .9) 42%); }
+  .chrome button, .dots { pointer-events: auto; }
+  .navbtn {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid var(--line);
+    background: rgba(8, 16, 26, .72);
+    cursor: pointer;
+  }
+  body.light-on .navbtn { background: #fff; color: #072033; border-color: #d5deea; }
+  .dots { display: flex; gap: 6px; align-items: center; }
+  .dots button {
+    width: 8px; height: 8px; border-radius: 99px; border: 0; padding: 0;
+    background: rgba(255, 255, 255, .28); cursor: pointer;
+  }
+  body.light-on .dots button { background: rgba(7, 32, 51, .22); }
+  .dots button.on { width: 22px; background: var(--orange); }
+  .pager {
+    margin-left: auto;
+    font-family: Manrope, sans-serif;
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: .04em;
+  }
+  body.light-on .pager { color: #4d6276; }
+  .hint { font-size: 12px; color: var(--faint); }
+  .modal[hidden] { display: none; }
+  .modal {
+    position: fixed; inset: 0; z-index: 20;
+    background: rgba(4, 8, 14, .82);
+    display: grid; place-items: center;
+    padding: 24px;
+  }
+  .dialog {
+    width: min(1040px, 100%);
+    background: #0d1826;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .dialog header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .dialog header strong { font-size: 16px; }
+  .dialog header button {
+    border: 0; background: transparent; cursor: pointer; font-size: 22px; line-height: 1;
+  }
+  video { width: 100%; max-height: min(68vh, 680px); background: #000; display: block; }
+  [hidden] { display: none !important; }
+  .pick {
+    padding: 28px 22px 32px;
+    text-align: center;
+  }
+  .pick p { color: var(--muted); line-height: 1.6; }
+  .pick button, .pick label {
+    display: inline-block;
+    margin-top: 8px;
+    background: var(--orange);
+    color: #fff;
+    border: 0;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sub { margin: 8px 0 0; color: var(--muted); font-size: clamp(15px, 1.5vw, 18px); }
+  @media (max-width: 980px) {
+    .stat-hero, .quotes, .cases.c4, .cases.c3, .vids, .roster, .split, .logos { grid-template-columns: 1fr; }
+    .logos { flex-direction: column; }
+    .inds { grid-template-columns: 1fr; }
+    .side-stats { grid-template-rows: none; }
+    .tiers { grid-template-columns: 1fr; }
+    h1 { font-size: 34px; }
+    .slide { padding: 20px 16px 86px; }
+  }
+  @media (max-height: 760px) and (min-width: 981px) {
+    .num { font-size: 92px; }
+    .tier .cases { font-size: 48px; }
+    .case p, .vid p { font-size: 13.5px; }
+  }
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+  <section class="slide" data-title="開場">
+    <div class="brandpill" aria-label="HKBN × ACHIEVER">
+      <img src="./images/hkbnes-logo.svg" alt="HKBN Enterprise Solutions" />
+      <span>×</span>
+      <img src="./images/achiever-logo.png" alt="Achiever" />
+    </div>
+    <p class="kicker">團隊分享</p>
+    <h1>成功簽單個案<span class="x">×</span>客戶見證</h1>
+    <p class="cross">自動排更系統<span class="x">×</span>獎賞</p>
+    <p class="lead">多謝大家過去幾個月嘅努力。今日同大家分享：成功個案、新的目標突破獎勵、客戶對 ACHIEVER 嘅真實見證、自動排更系統嘅行業商機。</p>
+    <div class="topics">
+      <span>成功個案</span>
+      <span>目標突破獎勵</span>
+      <span>客戶真實見證</span>
+      <span>自動排更 · 行業商機</span>
+      <span>SWORKDRIVE</span>
+    </div>
+  </section>
+
+  <section class="slide" data-title="成績">
+    <p class="kicker">過去幾個月</p>
+    <h1>多謝大家，再次做出好成績</h1>
+    <p class="sub">團隊再次衝刺。目標 4,000 CASE，成績超越預期。</p>
+    <div class="grow">
+      <div class="stat-hero">
+        <div class="hero-num">
+          <div class="num">4,800<em>+</em></div>
+          <div class="num-label">總成交個案</div>
+        </div>
+        <div class="side-stats">
+          <div class="stat"><b>4,000</b><span>目標 CASE</span></div>
+          <div class="stat"><b>120%+</b><span>超越預期</span></div>
+          <div class="stat"><b>+800</b><span>今期增長 CASE</span></div>
+        </div>
+      </div>
+      <div class="trip">
+        <strong>今次潮州之旅比往時更加熱鬧，一齊去玩</strong>
+        <div class="people">80<small>人</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-title="旅行目標">
+    <p class="kicker">2026年12月 — 2027年3月</p>
+    <h1>開心和熱情繼續保持</h1>
+    <p class="sub">新的旅行目標</p>
+    <div class="tiers">
+      <article class="tier">
+        <div class="tag">T1</div>
+        <div class="cases">3,600</div>
+        <div class="unit">CASE</div>
+        <div class="heads">50<span>人一齊出發</span></div>
+      </article>
+      <article class="tier">
+        <div class="tag">T2</div>
+        <div class="cases">4,000</div>
+        <div class="unit">CASE</div>
+        <div class="heads">60<span>人一齊出發</span></div>
+      </article>
+      <article class="tier hot">
+        <div class="tag">T3</div>
+        <div class="cases">4,400</div>
+        <div class="unit">CASE</div>
+        <div class="heads">70<span>人一齊出發</span></div>
+      </article>
+    </div>
+    <div class="quotes">
+      <p>「4,800 唔係終點。呢條線，而家係我哋新的起步。」</p>
+      <p>「開心同熱情繼續保持。下一程，我哋載更多人一齊去。」</p>
+    </div>
+  </section>
+
+  <section class="slide" data-title="成功簽單 1">
+    <p class="kicker">過去兩個月 · 01 / 02</p>
+    <h1>成功簽單個案</h1>
+    <div class="cases c4">
+      <article class="case">
+        <header>
+          <h2>MR.TIN CORPORATION LIMITED</h2>
+          <span class="chip">餐飲</span>
+        </header>
+        <p>牛雜粉麵檔，3 間鋪，大約 50–60 人。老板而家要自己處理晒排更、計糧、報稅、入職離職等文書，工作量大，而且經常出錯。</p>
+        <div class="sols"><span class="sol">人力資源管理系統 HRMS</span></div>
+      </article>
+      <article class="case">
+        <header>
+          <h2>M.Magtague Company Limited</h2>
+          <span class="chip">物業管理</span>
+        </header>
+        <p>客人有幾幢物業同迷你倉。舊系統用咗十幾年，好多功能做唔到需求，亦浪費好多時間用人手做報表。</p>
+        <div class="sols"><span class="sol">物業管理系統 PPMS</span></div>
+      </article>
+      <article class="case">
+        <header>
+          <h2>SING DIGITAL · VINCENT</h2>
+          <span class="chip">市場推廣</span>
+        </header>
+        <p>做 media，喺香港新建立 office。而家未有系統，想輕鬆分析每一個項目嘅 P&amp;L，同時要管理計糧、計假。</p>
+        <div class="sols"><span class="sol">項目管理系統 PMS</span><span class="sol">人力資源管理系統 HRMS</span></div>
+      </article>
+      <article class="case">
+        <header>
+          <h2>愛文生</h2>
+          <span class="chip">餐飲</span>
+        </header>
+        <p>深水埗一間好出名嘅小炒大排檔，大約 50 人。老板唔想再用太多時間處理計糧、報稅、入職離職等文書工作。</p>
+        <div class="sols"><span class="sol">人力資源管理系統 HRMS</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="slide" data-title="成功簽單 2">
+    <p class="kicker">過去兩個月 · 02 / 02</p>
+    <h1>成功簽單個案</h1>
+    <div class="cases c3">
+      <article class="case">
+        <header>
+          <h2>WING CHUN ELEC</h2>
+          <span class="chip">零售</span>
+        </header>
+        <p>門市以前開手寫單，冇系統。難逐張入返機，亦難 real time 睇庫存。每月埋數困難，更加難計到 P&amp;L。</p>
+        <div class="sols"><span class="sol">ERP 企業資源管理系統</span><span class="sol">人力資源管理系統 HRMS</span></div>
+      </article>
+      <article class="case">
+        <header>
+          <h2>CHARTER GLORY</h2>
+          <span class="chip">工程</span>
+        </header>
+        <p>主要做工程，用大量手寫同 Excel。好難追蹤每一個 project 嘅實時 P&amp;L。工程收款涉及 retention，而家經常遺漏收款。</p>
+        <div class="sols"><span class="sol">項目管理系統 PMS</span></div>
+      </article>
+      <article class="case">
+        <header>
+          <h2>DONQ</h2>
+          <span class="chip">通宵更</span>
+        </header>
+        <p>舊系統處理唔到通宵更，排更亦好難用。另外要用太多時間處理計糧、報稅，又經常出錯。</p>
+        <div class="sols"><span class="sol">人力資源管理系統 HRMS</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="slide" data-title="客戶見證">
+    <p class="kicker">真實客戶</p>
+    <h1>ACHIEVER 真正幫到客戶業務</h1>
+    <div class="vids">
+      <button class="vid" type="button" data-video="hom">
+        <div class="top">
+          <h2>HOM</h2>
+        </div>
+        <p>創立於 1968 年的法國高端男士內衣品牌，現隸屬於奧地利紡織集團 Huber Holding AG。全球超過 20 個國家和地區設有超過 3,000 個銷售點，亞洲區約 50 間品牌專門店或百貨專櫃。</p>
+        <div class="stage"><span class="play" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M5 3.2v11.6L15 9 5 3.2z"/></svg></span>點擊播放 Desktop / hom.mp4</div>
+      </button>
+      <button class="vid" type="button" data-video="petsmart">
+        <div class="top">
+          <h2>Petsmart</h2>
+        </div>
+        <p>Petsmart (HK) Limited 2007 年於香港成立，專注香港市場的寵物食品及用品進口、分銷及零售網店。香港其中一間龍頭寵物用品食品批發商，自有車隊配送。</p>
+        <div class="stage"><span class="play" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M5 3.2v11.6L15 9 5 3.2z"/></svg></span>點擊播放 Desktop / petsmart.mp4</div>
+      </button>
+    </div>
+  </section>
+
+  <section class="slide" data-title="自動排更">
+    <p class="kicker">核心熱賣</p>
+    <div class="roster">
+      <div class="roster-lead">
+        <h1>自動排更系統</h1>
+        <p class="hotline">2025 至 2026 年推出 · 2026 年正式推行 · 市場反應非常熱烈</p>
+        <p class="blurb">排更難用、通宵更處理唔到、計糧報稅又經常錯。呢啲門口，而家最好開。</p>
+      </div>
+      <div class="inds">
+        <article class="ind"><b>餐飲多店</b><span class="won">過去兩月已有簽單</span><span>多鋪、通宵更，老板唔使再自己排更計糧。</span></article>
+        <article class="ind"><b>零售門市</b><span>輪班同埋數一齊嚟，文書一多就錯。</span></article>
+        <article class="ind"><b>物業管理</b><span>多幢物業、多點運作，更表同報表都靠人手。</span></article>
+        <article class="ind"><b>酒店及款待</b><span>早更、中更、夜更，計糧最怕人手。</span></article>
+        <article class="ind"><b>物流車隊</b><span>出車、配送、輪休要實時對得上。</span></article>
+        <article class="ind"><b>護理及安老</b><span>24 小時當值，排錯一更就影響服務。</span></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-title="SWORKDRIVE">
+    <p class="kicker">新系統功能</p>
+    <div class="split">
+      <div>
+        <h1>SWORKDRIVE</h1>
+        <p class="cross">智慧型雲端文件管理庫</p>
+        <p class="lead">合約、報表、人事同項目文件，收歸一個雲端庫。團隊搵到最新版本，唔使再喺電腦、WhatsApp 同共享資料夾之間翻找。</p>
+        <div class="points">
+          <div class="point"><b>01</b>按客戶、項目、部門整理，文件有一個屋企</div>
+          <div class="point"><b>02</b>雲端開啟，辦公室同外出都用到</div>
+          <div class="point"><b>03</b>配合 ERP、HRMS、PMS 日常單據同報表</div>
+        </div>
+      </div>
+      <button class="playcard" type="button" data-video="dms">
+        <span class="bigplay" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 18 18" fill="#fff"><path d="M5 3.2v11.6L15 9 5 3.2z"/></svg></span>
+        <h2>功能介紹</h2>
+        <p>點擊播放 · Desktop / dms.mp4</p>
+      </button>
+    </div>
+  </section>
+
+  <section class="slide" data-title="問題時間">
+    <div class="qa">
+      <p class="kicker">問題時間</p>
+      <h1>Q &amp; A</h1>
+      <p class="lead">歡迎提問。</p>
+    </div>
+  </section>
+
+  <section class="slide light" data-title="HKBN × ACHIEVER">
+    <div class="logos">
+      <img src="./images/hkbnes-logo.svg" alt="HKBN Enterprise Solutions" />
+      <div class="times" aria-hidden="true">×</div>
+      <img src="./images/achiever-logo.png" alt="Achiever" />
+    </div>
+  </section>
+</main>
+
+<div class="chrome">
+  <button class="navbtn" type="button" id="prev" aria-label="上一頁">‹</button>
+  <div class="dots" id="dots"></div>
+  <button class="navbtn" type="button" id="next" aria-label="下一頁">›</button>
+  <span class="hint">方向鍵翻頁</span>
+  <span class="pager" id="pager"></span>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <header>
+      <strong id="modalTitle">影片</strong>
+      <button type="button" id="modalClose" aria-label="關閉">×</button>
+    </header>
+    <video id="player" controls playsinline></video>
+    <div class="pick" id="pick" hidden>
+      <p id="pickText">請選擇 Desktop 上的影片檔。</p>
+      <button type="button" id="pickBtn">選擇影片</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const slides = [...document.querySelectorAll(".slide")];
+const dots = document.getElementById("dots");
+const pager = document.getElementById("pager");
+const modal = document.getElementById("modal");
+const player = document.getElementById("player");
+const pick = document.getElementById("pick");
+const pickText = document.getElementById("pickText");
+const modalTitle = document.getElementById("modalTitle");
+const cache = {};
+const VIDEOS = {
+  hom: { file: "hom.mp4", title: "HOM" },
+  petsmart: { file: "petsmart.mp4", title: "Petsmart" },
+  dms: { file: "dms.mp4", title: "SWORKDRIVE" }
+};
+
+slides.forEach((slide, i) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.setAttribute("aria-label", slide.dataset.title || ("第 " + (i + 1) + " 頁"));
+  b.addEventListener("click", () => go(i));
+  dots.appendChild(b);
+});
+
+function go(n) {
+  const i = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, idx) => s.classList.toggle("on", idx === i));
+  [...dots.children].forEach((d, idx) => d.classList.toggle("on", idx === i));
+  const title = slides[i].dataset.title || "";
+  pager.textContent = String(i + 1).padStart(2, "0") + "  /  " + String(slides.length).padStart(2, "0") + "   " + title;
+  document.body.classList.toggle("light-on", slides[i].classList.contains("light"));
+  history.replaceState(null, "", "#" + (i + 1));
+}
+
+function index() {
+  const n = Number((location.hash || "").replace("#", ""));
+  return Number.isFinite(n) && n >= 1 ? n - 1 : 0;
+}
+
+document.getElementById("prev").addEventListener("click", () => go(index() - 1));
+document.getElementById("next").addEventListener("click", () => go(index() + 1));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { closeModal(); return; }
+  if (!modal.hidden) return;
+  if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(index() + 1); }
+  if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); go(index() - 1); }
+  if (e.key === "Home") go(0);
+  if (e.key === "End") go(slides.length - 1);
+});
+window.addEventListener("hashchange", () => go(index()));
+
+function canPlay(src) {
+  return new Promise((resolve) => {
+    const v = document.createElement("video");
+    let settled = false;
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      v.removeAttribute("src");
+      v.load();
+      resolve(ok);
+    };
+    v.preload = "metadata";
+    v.onloadedmetadata = () => finish(true);
+    v.onerror = () => finish(false);
+    v.src = src;
+    setTimeout(() => finish(false), 1500);
+  });
+}
+
+async function resolveSrc(key) {
+  if (cache[key]) return cache[key];
+  const file = VIDEOS[key].file;
+  for (const src of ["media/" + file, file]) {
+    if (await canPlay(src)) {
+      cache[key] = src;
+      return src;
+    }
+  }
+  return "";
+}
+
+let pendingKey = "";
+
+async function openVideo(key) {
+  pendingKey = key;
+  const spec = VIDEOS[key];
+  modalTitle.textContent = spec.title;
+  modal.hidden = false;
+  player.pause();
+  player.removeAttribute("src");
+  player.load();
+  const src = await resolveSrc(key);
+  if (pendingKey !== key) return;
+  if (src) {
+    pick.hidden = true;
+    player.hidden = false;
+    player.src = src;
+    player.play().catch(() => {});
+    return;
+  }
+  player.hidden = true;
+  pick.hidden = false;
+  pickText.textContent = "搵唔到 " + spec.file + "。請選擇 Desktop 上的 " + spec.file + "。";
+}
+
+async function chooseFile() {
+  const spec = VIDEOS[pendingKey];
+  if (!spec) return;
+  try {
+    if (window.showOpenFilePicker) {
+      const [handle] = await window.showOpenFilePicker({
+        startIn: "desktop",
+        multiple: false,
+        types: [{ description: "MP4", accept: { "video/mp4": [".mp4"] } }]
+      });
+      const file = await handle.getFile();
+      const url = URL.createObjectURL(file);
+      cache[pendingKey] = url;
+      pick.hidden = true;
+      player.hidden = false;
+      player.src = url;
+      player.play().catch(() => {});
+      return;
+    }
+  } catch (err) {
+    if (err && err.name === "AbortError") return;
+  }
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "video/mp4,video/*";
+  input.addEventListener("change", () => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    cache[pendingKey] = url;
+    pick.hidden = true;
+    player.hidden = false;
+    player.src = url;
+    player.play().catch(() => {});
+  });
+  input.click();
+}
+
+function closeModal() {
+  pendingKey = "";
+  player.pause();
+  modal.hidden = true;
+}
+
+document.querySelectorAll("[data-video]").forEach((el) => {
+  el.addEventListener("click", () => openVideo(el.dataset.video));
+});
+document.getElementById("pickBtn").addEventListener("click", chooseFile);
+document.getElementById("modalClose").addEventListener("click", closeModal);
+modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+
+go(index());
+</script>
+</body>
+</html>
