@@ -380,6 +380,35 @@
     .footer-note {
       text-align: center; margin-top: 18px; color: var(--muted); font-size: .75rem; font-weight: 700;
     }
+    .cat-grid {
+      display: grid; gap: 10px; margin-top: 8px;
+    }
+    .cat-card {
+      border: 1px solid #ffd0e2; border-radius: 18px; padding: 12px 14px;
+      background: #fff7fb; display: flex; flex-wrap: wrap; gap: 10px;
+      align-items: center; justify-content: space-between;
+    }
+    .cat-card.open {
+      background: linear-gradient(135deg, #ffe7f1, #fff8df);
+      border-color: #ff8fb8; box-shadow: 0 8px 22px rgba(255, 77, 141, .16);
+    }
+    .cat-card .cat-name {
+      font-weight: 800; font-size: .95rem; font-family: var(--font-display);
+    }
+    .cat-card .cat-meta { color: var(--muted); font-size: .75rem; font-weight: 700; margin-top: 2px; }
+    .cat-card .cat-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .btn-sm { padding: 8px 12px; font-size: .78rem; }
+    .btn-danger {
+      background: #fff; color: #b42318; border: 1px solid #ffb4b4;
+    }
+    .status-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      border-radius: 999px; padding: 3px 9px; font-size: .7rem; font-weight: 800;
+    }
+    .status-chip.on { background: #dcfce7; color: #15803d; }
+    .status-chip.off { background: #f3f4f6; color: #6b7280; }
+    .setup-block { margin-top: 18px; padding-top: 14px; border-top: 1px dashed #ffd0e2; }
+    .setup-block h3 { margin: 0 0 6px; font-family: var(--font-display); font-size: 1.15rem; }
   </style>
 </head>
 <body>
@@ -395,14 +424,14 @@
       <div class="nav" id="mainNav">
         <button type="button" data-view="dash" class="active">Dashboard</button>
         <button type="button" data-view="judge">評審評分</button>
-        <button type="button" data-view="setup">組名設定</button>
+        <button type="button" data-view="setup">活動設定</button>
       </div>
     </div>
 
     <div id="dbBanner" class="alert warn hidden">
-      尚未建立遊戲資料表。請喺 Supabase SQL Editor Run
+      尚未建立／升級遊戲資料表。請喺 Supabase SQL Editor 再 Run 一次
       <a href="https://github.com/vincentchan1107/CRM/blob/main/supabase/game_scoring.sql" target="_blank" rel="noopener">supabase/game_scoring.sql</a>
-      後撳「重新檢查」。
+      （含評分項目），然後撳「重新檢查」。
       <div style="margin-top:8px"><button type="button" class="btn btn-ghost" id="btnRecheckDb">重新檢查</button></div>
     </div>
 
@@ -410,7 +439,7 @@
     <section id="view-dash">
       <div class="hero-title">
         <div class="live-pill"><i></i> LIVE 即時更新</div>
-        <h2>歡樂排行榜 · Top 4</h2>
+        <h2 id="dashTitle">歡樂排行榜 · Top 4</h2>
         <p id="dashSub">總分由高至低 · 只顯示頭四隊</p>
       </div>
       <div class="dash-stage">
@@ -432,7 +461,7 @@
     <section id="view-judge" class="hidden">
       <div class="card" id="judgeLoginCard">
         <h2 style="margin:0 0 6px;font-family:var(--font-display)">評審登入</h2>
-        <p class="hint">例如 ALEX → ID <code>alex</code> / 密碼 <code>alex</code></p>
+        <p class="hint">例如 SOPHIA → ID <code>sophia</code> / 密碼 <code>sophia</code>（MIKRON 只限捉景傷身）</p>
         <label class="field"><span>Login ID</span><input id="judgeId" autocomplete="username" placeholder="alex" /></label>
         <label class="field"><span>密碼</span><input id="judgePw" type="password" autocomplete="current-password" placeholder="alex" /></label>
         <button type="button" class="btn btn-pink" id="btnJudgeLogin">登入</button>
@@ -459,7 +488,7 @@
     <!-- SETUP -->
     <section id="view-setup" class="hidden">
       <div class="card" id="setupLoginCard">
-        <h2 style="margin:0 0 6px;font-family:var(--font-display)">組名設定（管理員）</h2>
+        <h2 style="margin:0 0 6px;font-family:var(--font-display)">活動設定（管理員）</h2>
         <p class="hint">臨時密碼：ID <code>setup</code> / 密碼 <code>setup</code></p>
         <label class="field"><span>Admin ID</span><input id="setupId" placeholder="setup" /></label>
         <label class="field"><span>密碼</span><input id="setupPw" type="password" placeholder="setup" /></label>
@@ -468,18 +497,31 @@
       <div class="card hidden" id="setupEditorCard">
         <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:end">
           <div>
-            <h2 style="margin:0;font-family:var(--font-display)">八隊組名</h2>
-            <p class="hint">儲存後 Dashboard／評分頁即時更新</p>
+            <h2 style="margin:0;font-family:var(--font-display)">活動設定</h2>
+            <p class="hint">同一時間只可開啟一個評分項目；關閉後不能再評</p>
           </div>
           <button type="button" class="btn btn-ghost" id="btnSetupLogout">離開</button>
         </div>
-        <div class="team-setup-grid" id="teamSetupGrid"></div>
-        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn btn-pink" id="btnSaveTeams">儲存組名</button>
+
+        <div class="setup-block" style="margin-top:8px;padding-top:0;border:0">
+          <h3>評分項目</h3>
+          <p class="hint">開啟後 Dashboard 標題會換成項目名；可單獨重置該項目分數</p>
+          <div class="cat-grid" id="categorySetupGrid"></div>
+          <div id="setupCatMsg"></div>
         </div>
-        <div id="setupMsg"></div>
+
+        <div class="setup-block">
+          <h3>八隊組名</h3>
+          <p class="hint">儲存後 Dashboard／評分頁即時更新</p>
+          <div class="team-setup-grid" id="teamSetupGrid"></div>
+          <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-pink" id="btnSaveTeams">儲存組名</button>
+          </div>
+          <div id="setupMsg"></div>
+        </div>
+
         <div class="sql-box">
-          首次使用請 Run SQL：
+          首次／升級請 Run SQL：
           <a href="https://raw.githubusercontent.com/vincentchan1107/CRM/main/supabase/game_scoring.sql" target="_blank" rel="noopener">game_scoring.sql (Raw)</a>
         </div>
       </div>
@@ -504,10 +546,18 @@
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhkanprY3Fod2FtZmFqc2p5Y2xxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyMTMzNjksImV4cCI6MjA5Mjc4OTM2OX0.-jQ0kcFD5CYWejJsg54BWogvr_upKwKWeDSaungnAo8";
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const JUDGE_ORDER = ["alex", "vincentw", "dick", "ben", "helen", "sopha", "rosalind", "andrew", "vincentc"];
+    const JUDGE_ORDER = ["alex", "vincentw", "dick", "ben", "helen", "sophia", "rosalind", "andrew", "vincentc", "mikron"];
+    const CATEGORY_SEED = [
+      { id: "protagonist", name: "我就是是主角", sort_order: 1, special_mikron: false },
+      { id: "uniform", name: "創意校服大匯演", sort_order: 2, special_mikron: false },
+      { id: "teamname", name: "最佳組別名稱", sort_order: 3, special_mikron: false },
+      { id: "photo", name: "捉景傷身", sort_order: 4, special_mikron: true },
+    ];
     let teams = Array.from({ length: 8 }, (_, i) => ({ slot: i + 1, name: "" }));
     let judges = [];
-    let scores = [];
+    let scores = []; // all categories; filter via activeScores()
+    let categories = CATEGORY_SEED.slice();
+    let meta = { active_category_id: null, display_category_id: null };
     let dbReady = false;
     let view = "dash";
     let judgeSession = null;
@@ -518,9 +568,40 @@
     let prevDoneJudges = new Set();
     let scoreAnimTokens = {};
     let dashBooted = false;
+    let lastDashCategoryId = null;
 
     const RANK_BADGE = { 1: "👑", 2: "🥈", 3: "🥉", 4: "🎀" };
     const SPARKLES = ["✨", "⭐", "🎊", "💫", "🎉"];
+
+    function categoryById(id) {
+      return categories.find((c) => c.id === id) || null;
+    }
+    function viewingCategoryId() {
+      return meta.active_category_id || meta.display_category_id || null;
+    }
+    function viewingCategory() {
+      return categoryById(viewingCategoryId());
+    }
+    function isScoringOpen() {
+      return !!meta.active_category_id;
+    }
+    function isPhotoOpen() {
+      const id = viewingCategoryId();
+      const cat = categoryById(id);
+      return !!(cat && cat.special_mikron);
+    }
+    function activeScores() {
+      const cid = viewingCategoryId();
+      if (!cid) return [];
+      return scores.filter((s) => s.category_id === cid);
+    }
+    function visibleJudges() {
+      const list = (judges.length ? judges : JUDGE_ORDER.map((id) => ({ id, display_name: id.toUpperCase() }))).slice();
+      const showMikron = isPhotoOpen();
+      return list
+        .filter((j) => showMikron || j.id !== "mikron")
+        .sort((a, b) => JUDGE_ORDER.indexOf(a.id) - JUDGE_ORDER.indexOf(b.id));
+    }
 
     const $ = (id) => document.getElementById(id);
     const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -615,12 +696,18 @@
       if (name === "judge") renderJudgePanel();
       if (name === "setup") renderSetupPanel();
       if (name === "dash") renderDashboard();
-      try { history.replaceState(null, "", name === "dash" ? location.pathname : `${location.pathname}#${name}`); } catch (_) {}
+      try {
+        const q = location.search || "";
+        history.replaceState(null, "", name === "dash" ? `${location.pathname}${q}` : `${location.pathname}${q}#${name}`);
+      } catch (_) {}
     }
 
     async function probeDb() {
-      const { error } = await db.from("game_teams").select("slot").limit(1);
-      dbReady = !error;
+      const [t, c] = await Promise.all([
+        db.from("game_teams").select("slot").limit(1),
+        db.from("game_categories").select("id").limit(1),
+      ]);
+      dbReady = !t.error && !c.error;
       $("dbBanner").classList.toggle("hidden", dbReady);
       return dbReady;
     }
@@ -630,10 +717,12 @@
         renderDashboard();
         return;
       }
-      const [tRes, jRes, sRes] = await Promise.all([
+      const [tRes, jRes, sRes, cRes, mRes] = await Promise.all([
         db.from("game_teams").select("slot,name").order("slot"),
         db.from("game_judges").select("id,display_name").order("display_name"),
-        db.from("game_scores").select("judge_id,team_slot,score,created_at"),
+        db.from("game_scores").select("judge_id,team_slot,score,category_id,created_at"),
+        db.from("game_categories").select("id,name,sort_order,special_mikron").order("sort_order"),
+        db.from("game_meta").select("active_category_id,display_category_id").eq("id", 1).maybeSingle(),
       ]);
       if (tRes.data?.length) {
         teams = Array.from({ length: 8 }, (_, i) => {
@@ -642,9 +731,22 @@
         });
       }
       judges = jRes.data || [];
-      // keep preferred order
       judges.sort((a, b) => JUDGE_ORDER.indexOf(a.id) - JUDGE_ORDER.indexOf(b.id));
       scores = sRes.data || [];
+      if (cRes.data?.length) categories = cRes.data;
+      if (mRes.data) {
+        meta = {
+          active_category_id: mRes.data.active_category_id || null,
+          display_category_id: mRes.data.display_category_id || null,
+        };
+      }
+      const cid = viewingCategoryId();
+      if (cid !== lastDashCategoryId) {
+        prevScoreBySlot = {};
+        prevDoneJudges = new Set();
+        dashBooted = false;
+        lastDashCategoryId = cid;
+      }
       renderDashboard();
       if (view === "judge") renderJudgePanel();
       if (view === "setup") renderSetupPanel();
@@ -659,7 +761,7 @@
     function totalsByTeam() {
       const map = new Map();
       for (let s = 1; s <= 8; s++) map.set(s, { slot: s, name: teamName(s), total: 0, count: 0 });
-      for (const sc of scores) {
+      for (const sc of activeScores()) {
         const row = map.get(Number(sc.team_slot));
         if (!row) continue;
         row.total += Number(sc.score) || 0;
@@ -670,11 +772,19 @@
 
     function judgeDoneSet() {
       const counts = {};
-      for (const sc of scores) counts[sc.judge_id] = (counts[sc.judge_id] || 0) + 1;
+      for (const sc of activeScores()) counts[sc.judge_id] = (counts[sc.judge_id] || 0) + 1;
       return new Set(Object.keys(counts).filter((id) => counts[id] >= 4));
     }
 
     function renderDashboard() {
+      const cat = viewingCategory();
+      const open = isScoringOpen();
+      if (cat) {
+        $("dashTitle").textContent = `${cat.name} · Top 4`;
+      } else {
+        $("dashTitle").textContent = "歡樂排行榜 · Top 4";
+      }
+
       const ranked = totalsByTeam().filter((t) => t.total > 0).slice(0, 4);
       const podium = $("podium");
       const empty = $("podiumEmpty");
@@ -686,6 +796,9 @@
       if (!ranked.length) {
         podium.innerHTML = "";
         empty.classList.remove("hidden");
+        empty.innerHTML = cat
+          ? `<div class="big" aria-hidden="true">🎈✨🎉</div>${open ? "仲未有分數 — 等評審開始打分啦！" : "此項目暫未有分數（評分已關閉）"}`
+          : `<div class="big" aria-hidden="true">🎈✨🎉</div>請喺活動設定開啟一個評分項目`;
       } else {
         empty.classList.add("hidden");
         podium.innerHTML = ranked.map((t, i) => {
@@ -720,9 +833,7 @@
       dashBooted = true;
 
       const chips = $("judgeChips");
-      const list = (judges.length ? judges : JUDGE_ORDER.map((id) => ({ id, display_name: id.toUpperCase() })))
-        .slice()
-        .sort((a, b) => JUDGE_ORDER.indexOf(a.id) - JUDGE_ORDER.indexOf(b.id));
+      const list = visibleJudges();
       chips.innerHTML = list.map((j) => `
         <button type="button" class="judge-chip ${done.has(j.id) ? "done" : ""}" data-judge="${escapeHtml(j.id)}">
           ${escapeHtml(j.display_name || j.id.toUpperCase())}${done.has(j.id) ? " ✓" : ""}
@@ -732,13 +843,15 @@
         btn.onclick = () => openJudgeModal(btn.dataset.judge);
       });
       const doneN = [...done].length;
-      $("dashSub").textContent = `已評分評審 ${doneN} / ${list.length} · 只顯示頭四隊總分`;
+      const stateTxt = !cat ? "尚未開啟評分項目" : (open ? "評分進行中" : "評分已關閉");
+      $("dashSub").textContent = `${stateTxt} · 已評分評審 ${doneN} / ${list.length} · 只顯示頭四隊總分`;
     }
 
     function openJudgeModal(judgeId) {
       const j = judges.find((x) => x.id === judgeId) || { id: judgeId, display_name: judgeId.toUpperCase() };
-      const mine = scores.filter((s) => s.judge_id === judgeId).sort((a, b) => b.score - a.score || a.team_slot - b.team_slot);
-      $("modalTitle").textContent = `${j.display_name} 的評分`;
+      const mine = activeScores().filter((s) => s.judge_id === judgeId).sort((a, b) => b.score - a.score || a.team_slot - b.team_slot);
+      const cat = viewingCategory();
+      $("modalTitle").textContent = `${j.display_name} 的評分${cat ? `（${cat.name}）` : ""}`;
       if (!mine.length) {
         $("modalBody").innerHTML = `<p class="hint" style="margin:0">尚未提交評分</p>`;
       } else {
@@ -755,18 +868,36 @@
       $("judgeScoreCard").classList.toggle("hidden", !logged);
       if (!logged) return;
       $("judgeHello").textContent = judgeSession.display_name;
-      const already = scores.filter((s) => s.judge_id === judgeSession.id);
+
+      const open = isScoringOpen();
+      const cat = categoryById(meta.active_category_id);
+      const isMikron = judgeSession.id === "mikron";
+      const mikronOk = !isMikron || (cat && cat.special_mikron);
+      const canScoreNow = open && cat && mikronOk;
+
+      let gateHtml = "";
+      if (!open || !cat) {
+        gateHtml = `<div class="alert warn">而家冇開啟評分項目，暫時不能評分。請等管理員開啟。</div>`;
+      } else if (!mikronOk) {
+        gateHtml = `<div class="alert warn">MIKRON 只可參與「捉景傷身」評分。</div>`;
+      } else {
+        gateHtml = `<div class="alert info">目前項目：<strong>${escapeHtml(cat.name)}</strong></div>`;
+      }
+
+      const already = activeScores().filter((s) => s.judge_id === judgeSession.id);
       const submitted = already.length >= 4;
       $("judgeDoneBanner").classList.toggle("hidden", !submitted);
-      $("btnSubmitScores").disabled = submitted;
+      $("btnSubmitScores").disabled = submitted || !canScoreNow;
       if (submitted) {
         picks = {};
         already.forEach((s) => { picks[s.team_slot] = s.score; });
       }
+
       const selectedSlots = Object.keys(picks).map(Number);
-      $("scoreGrid").innerHTML = teams.map((t) => {
+      const locked = submitted || !canScoreNow;
+      $("scoreGrid").innerHTML = gateHtml + teams.map((t) => {
         const selected = selectedSlots.includes(t.slot);
-        const canSelect = submitted || selected || selectedSlots.length < 4;
+        const canSelect = !locked && (selected || selectedSlots.length < 4);
         const opts = Array.from({ length: 10 }, (_, i) => {
           const v = i + 1;
           return `<option value="${v}" ${Number(picks[t.slot]) === v ? "selected" : ""}>${v}</option>`;
@@ -774,14 +905,14 @@
         return `<div class="score-card ${selected ? "selected" : ""} ${!canSelect ? "disabled" : ""}" data-slot="${t.slot}">
           <div class="tname">${escapeHtml(teamName(t.slot))}</div>
           <label class="field" style="margin:0"><span>分數（1–10）</span>
-            <select data-score-slot="${t.slot}" ${submitted ? "disabled" : ""}>${opts}</select>
+            <select data-score-slot="${t.slot}" ${locked ? "disabled" : ""}>${opts}</select>
           </label>
         </div>`;
       }).join("");
 
       $("scoreGrid").querySelectorAll(".score-card").forEach((card) => {
         card.onclick = (e) => {
-          if (submitted) return;
+          if (locked) return;
           if (e.target.tagName === "SELECT") return;
           const slot = Number(card.dataset.slot);
           if (picks[slot] != null) {
@@ -815,6 +946,39 @@
       $("setupLoginCard").classList.toggle("hidden", setupOk);
       $("setupEditorCard").classList.toggle("hidden", !setupOk);
       if (!setupOk) return;
+
+      const list = (categories.length ? categories : CATEGORY_SEED).slice().sort((a, b) => a.sort_order - b.sort_order);
+      $("categorySetupGrid").innerHTML = list.map((c) => {
+        const isOpen = meta.active_category_id === c.id;
+        const scoreN = scores.filter((s) => s.category_id === c.id).length;
+        const mikronNote = c.special_mikron ? " · 含特別評審 MIKRON" : "";
+        return `<div class="cat-card ${isOpen ? "open" : ""}" data-cat="${escapeHtml(c.id)}">
+          <div>
+            <div class="cat-name">${escapeHtml(c.name)}</div>
+            <div class="cat-meta">
+              <span class="status-chip ${isOpen ? "on" : "off"}">${isOpen ? "● 評分中" : "○ 已關閉"}</span>
+              分數記錄 ${scoreN} 筆${mikronNote}
+            </div>
+          </div>
+          <div class="cat-actions">
+            ${isOpen
+              ? `<button type="button" class="btn btn-ink btn-sm" data-close-cat="${escapeHtml(c.id)}">關閉評分</button>`
+              : `<button type="button" class="btn btn-pink btn-sm" data-open-cat="${escapeHtml(c.id)}">開啟評分</button>`}
+            <button type="button" class="btn btn-danger btn-sm" data-reset-cat="${escapeHtml(c.id)}">重置評分</button>
+          </div>
+        </div>`;
+      }).join("");
+
+      $("categorySetupGrid").querySelectorAll("[data-open-cat]").forEach((btn) => {
+        btn.onclick = () => openCategory(btn.dataset.openCat);
+      });
+      $("categorySetupGrid").querySelectorAll("[data-close-cat]").forEach((btn) => {
+        btn.onclick = () => closeCategory();
+      });
+      $("categorySetupGrid").querySelectorAll("[data-reset-cat]").forEach((btn) => {
+        btn.onclick = () => resetCategory(btn.dataset.resetCat);
+      });
+
       $("teamSetupGrid").innerHTML = teams.map((t) => `
         <label>第 ${t.slot} 隊
           <input data-team-slot="${t.slot}" value="${escapeHtml(t.name)}" placeholder="輸入組名" maxlength="40" />
@@ -822,8 +986,80 @@
       `).join("");
     }
 
+    async function openCategory(catId) {
+      if (!dbReady) return;
+      const { error } = await db.from("game_meta").upsert({
+        id: 1,
+        active_category_id: catId,
+        display_category_id: catId,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: "id" });
+      if (error) {
+        $("setupCatMsg").innerHTML = `<div class="alert err">開啟失敗：${escapeHtml(error.message)}</div>`;
+        return;
+      }
+      meta.active_category_id = catId;
+      meta.display_category_id = catId;
+      $("setupCatMsg").innerHTML = `<div class="alert ok">已開啟「${escapeHtml(categoryById(catId)?.name || catId)}」評分</div>`;
+      toast("已開啟評分項目");
+      picks = {};
+      renderSetupPanel();
+      renderDashboard();
+      if (view === "judge") renderJudgePanel();
+    }
+
+    async function closeCategory() {
+      if (!dbReady) return;
+      const { error } = await db.from("game_meta").upsert({
+        id: 1,
+        active_category_id: null,
+        display_category_id: meta.display_category_id || meta.active_category_id,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: "id" });
+      if (error) {
+        $("setupCatMsg").innerHTML = `<div class="alert err">關閉失敗：${escapeHtml(error.message)}</div>`;
+        return;
+      }
+      meta.active_category_id = null;
+      $("setupCatMsg").innerHTML = `<div class="alert ok">已關閉評分（Dashboard 仍顯示此項目結果）</div>`;
+      toast("已關閉評分");
+      picks = {};
+      renderSetupPanel();
+      renderDashboard();
+      if (view === "judge") renderJudgePanel();
+    }
+
+    async function resetCategory(catId) {
+      if (!dbReady) return;
+      const name = categoryById(catId)?.name || catId;
+      if (!confirm(`確定重置「${name}」嘅所有評分？此操作不可復原。`)) return;
+      const { error } = await db.from("game_scores").delete().eq("category_id", catId);
+      if (error) {
+        $("setupCatMsg").innerHTML = `<div class="alert err">重置失敗：${escapeHtml(error.message)}</div>`;
+        return;
+      }
+      scores = scores.filter((s) => s.category_id !== catId);
+      prevScoreBySlot = {};
+      prevDoneJudges = new Set();
+      dashBooted = false;
+      $("setupCatMsg").innerHTML = `<div class="alert ok">已重置「${escapeHtml(name)}」評分</div>`;
+      toast("已重置評分");
+      renderSetupPanel();
+      renderDashboard();
+      if (view === "judge") renderJudgePanel();
+    }
+
     async function submitScores() {
       if (!judgeSession) return;
+      if (!isScoringOpen() || !meta.active_category_id) {
+        $("judgeScoreMsg").innerHTML = `<div class="alert err">而家冇開啟評分項目</div>`;
+        return;
+      }
+      const cat = categoryById(meta.active_category_id);
+      if (judgeSession.id === "mikron" && !(cat && cat.special_mikron)) {
+        $("judgeScoreMsg").innerHTML = `<div class="alert err">MIKRON 只可評「捉景傷身」</div>`;
+        return;
+      }
       const entries = Object.entries(picks);
       if (entries.length !== 4) {
         $("judgeScoreMsg").innerHTML = `<div class="alert err">請剛好揀 4 隊再提交</div>`;
@@ -836,9 +1072,9 @@
           return;
         }
       }
-      const existing = scores.filter((s) => s.judge_id === judgeSession.id);
+      const existing = activeScores().filter((s) => s.judge_id === judgeSession.id);
       if (existing.length >= 4) {
-        $("judgeScoreMsg").innerHTML = `<div class="alert warn">你已提交過，不可更改</div>`;
+        $("judgeScoreMsg").innerHTML = `<div class="alert warn">你已提交過本項目，不可更改</div>`;
         renderJudgePanel();
         return;
       }
@@ -847,6 +1083,7 @@
         judge_id: judgeSession.id,
         team_slot: Number(slot),
         score: Number(score),
+        category_id: meta.active_category_id,
       }));
       const { error } = await db.from("game_scores").insert(rows);
       if (error) {
@@ -886,6 +1123,7 @@
       channel = db.channel("game-live")
         .on("postgres_changes", { event: "*", schema: "public", table: "game_scores" }, () => loadAll())
         .on("postgres_changes", { event: "*", schema: "public", table: "game_teams" }, () => loadAll())
+        .on("postgres_changes", { event: "*", schema: "public", table: "game_meta" }, () => loadAll())
         .subscribe();
     }
 
@@ -913,6 +1151,13 @@
         $("judgeLoginMsg").innerHTML = `<div class="alert err">登入失敗，請檢查 ID／密碼</div>`;
         return;
       }
+      if (data.id === "mikron") {
+        const cat = categoryById(meta.active_category_id);
+        if (!(cat && cat.special_mikron)) {
+          $("judgeLoginMsg").innerHTML = `<div class="alert warn">MIKRON 只可喺「捉景傷身」開啟時登入評分</div>`;
+          return;
+        }
+      }
       judgeSession = { id: data.id, display_name: data.display_name };
       picks = {};
       sessionStorage.setItem("game_judge", JSON.stringify(judgeSession));
@@ -935,7 +1180,7 @@
         setupOk = true;
         sessionStorage.setItem("game_setup_ok", "1");
         renderSetupPanel();
-        toast("已進入組名設定");
+        toast("已進入活動設定");
       } else {
         toast("管理員密碼不正確");
       }
@@ -952,23 +1197,30 @@
       $("dbBanner").classList.add("hidden");
       teams = Array.from({ length: 8 }, (_, i) => ({ slot: i + 1, name: "" }));
       judges = JUDGE_ORDER.map((id) => ({ id, display_name: id.toUpperCase() }));
+      categories = CATEGORY_SEED.slice();
+      meta = { active_category_id: "uniform", display_category_id: "uniform" };
       scores = [
-        { judge_id: "alex", team_slot: 6, score: 10 },
-        { judge_id: "alex", team_slot: 1, score: 9 },
-        { judge_id: "alex", team_slot: 3, score: 8 },
-        { judge_id: "alex", team_slot: 8, score: 7 },
-        { judge_id: "vincentw", team_slot: 6, score: 10 },
-        { judge_id: "vincentw", team_slot: 1, score: 8 },
-        { judge_id: "vincentw", team_slot: 2, score: 7 },
-        { judge_id: "vincentw", team_slot: 4, score: 6 },
-        { judge_id: "helen", team_slot: 6, score: 8 },
-        { judge_id: "helen", team_slot: 1, score: 7 },
-        { judge_id: "helen", team_slot: 3, score: 9 },
-        { judge_id: "helen", team_slot: 5, score: 6 },
+        { judge_id: "alex", team_slot: 6, score: 10, category_id: "uniform" },
+        { judge_id: "alex", team_slot: 1, score: 9, category_id: "uniform" },
+        { judge_id: "alex", team_slot: 3, score: 8, category_id: "uniform" },
+        { judge_id: "alex", team_slot: 8, score: 7, category_id: "uniform" },
+        { judge_id: "vincentw", team_slot: 6, score: 10, category_id: "uniform" },
+        { judge_id: "vincentw", team_slot: 1, score: 8, category_id: "uniform" },
+        { judge_id: "vincentw", team_slot: 2, score: 7, category_id: "uniform" },
+        { judge_id: "vincentw", team_slot: 4, score: 6, category_id: "uniform" },
+        { judge_id: "helen", team_slot: 6, score: 8, category_id: "uniform" },
+        { judge_id: "helen", team_slot: 1, score: 7, category_id: "uniform" },
+        { judge_id: "helen", team_slot: 3, score: 9, category_id: "uniform" },
+        { judge_id: "helen", team_slot: 5, score: 6, category_id: "uniform" },
+        { judge_id: "mikron", team_slot: 2, score: 10, category_id: "photo" },
+        { judge_id: "mikron", team_slot: 3, score: 9, category_id: "photo" },
+        { judge_id: "mikron", team_slot: 4, score: 8, category_id: "photo" },
+        { judge_id: "mikron", team_slot: 5, score: 7, category_id: "photo" },
       ];
       prevScoreBySlot = {};
       dashBooted = false;
       prevDoneJudges = new Set();
+      lastDashCategoryId = null;
       renderDashboard();
       renderJudgePanel();
       renderSetupPanel();
