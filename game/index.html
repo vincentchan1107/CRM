@@ -65,7 +65,8 @@
     .brand-lockup {
       --hkbn: #ff5a14;
       --achiever: #1b2d6b;
-      display: inline-flex; align-items: center; gap: .42rem;
+      --brand-size: clamp(1.15rem, 2.8vw, 1.45rem);
+      display: inline-flex; align-items: center; gap: .38rem;
       padding: 8px 14px 8px 16px;
       border-radius: 999px;
       background:
@@ -81,7 +82,7 @@
       position: relative;
       font-family: "Fredoka", var(--font-display), sans-serif;
       font-weight: 700;
-      font-size: clamp(1.15rem, 2.8vw, 1.45rem);
+      font-size: var(--brand-size);
       letter-spacing: .01em;
       line-height: 1;
       background: linear-gradient(115deg, #ff8a3d 0%, #ff5a14 45%, #e83a00 100%);
@@ -89,28 +90,38 @@
     }
     .brand-lockup .xmark {
       position: relative;
-      display: inline-flex; align-items: center; justify-content: center;
       flex: 0 0 auto;
       align-self: center;
+      /* 固定盒高等於字高，強制 × 置中 */
+      width: calc(var(--brand-size) * 1.35);
+      height: var(--brand-size);
+      display: grid;
+      place-items: center;
+      margin: 0;
+      padding: 0;
+      background: none; border: 0; box-shadow: none;
+      font-size: 0;
+      line-height: 0;
+      overflow: visible;
+    }
+    .brand-lockup .xmark::before {
+      content: "×";
       font-family: "Fredoka", var(--font-display), sans-serif;
       font-weight: 700;
-      font-size: clamp(1.35rem, 3.2vw, 1.7rem);
+      font-size: calc(var(--brand-size) * 1.9);
       line-height: 1;
       color: #fff;
-      -webkit-text-stroke: 1.6px #1b2d6b;
+      -webkit-text-stroke: 2px #1b2d6b;
       paint-order: stroke fill;
-      text-shadow: 0 2px 0 rgba(27, 45, 107, .25);
-      background: none; border: 0; box-shadow: none;
-      width: auto; height: auto; border-radius: 0;
-      margin: 0 .1em;
-      /* × 字形偏下，上移至兩字垂直中線 */
-      transform: translateY(-0.22em);
+      text-shadow: 0 1px 0 rgba(27, 45, 107, .2);
+      /* 光學中心：× 字形本身偏下，再上移 */
+      transform: translateY(-0.12em);
     }
     .brand-lockup .achiever {
       position: relative;
       font-family: "Fredoka", var(--font-display), sans-serif;
       font-weight: 700;
-      font-size: clamp(1.15rem, 2.8vw, 1.45rem);
+      font-size: var(--brand-size);
       letter-spacing: .01em;
       color: var(--achiever);
       line-height: 1;
@@ -523,7 +534,7 @@
       <div class="brand">
         <div class="brand-lockup" role="img" aria-label="HKBN × Achiever">
           <span class="hkbn">HKBN</span>
-          <span class="xmark" aria-hidden="true">×</span>
+          <span class="xmark" aria-hidden="true"></span>
           <span class="achiever"><em>Achiever</em></span>
         </div>
       </div>
