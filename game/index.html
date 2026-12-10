@@ -513,6 +513,67 @@
     .status-chip.off { background: #f3f4f6; color: #6b7280; }
     .setup-block { margin-top: 18px; padding-top: 14px; border-top: 1px dashed #ffd0e2; }
     .setup-block h3 { margin: 0 0 6px; font-family: var(--font-display); font-size: 1.15rem; }
+
+    /* Finale: last judge → countdown → 比賽結果 */
+    .finale-overlay {
+      position: fixed; inset: 0; z-index: 120;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 12px;
+      background:
+        radial-gradient(900px 600px at 15% 20%, rgba(255, 182, 217, .95), transparent 55%),
+        radial-gradient(800px 520px at 90% 10%, rgba(126, 200, 255, .9), transparent 50%),
+        linear-gradient(145deg, #ffc2e0 0%, #b8d9ff 42%, #d4c4ff 100%);
+      opacity: 0; pointer-events: none;
+      transition: opacity .35s ease;
+    }
+    .finale-overlay.show {
+      opacity: 1; pointer-events: auto;
+    }
+    .finale-count {
+      font-family: var(--font-display);
+      font-size: clamp(7rem, 32vw, 16rem);
+      font-weight: 700; line-height: .9;
+      color: #39ff14;
+      text-shadow:
+        0 0 12px #39ff14,
+        0 0 28px #39ff14,
+        0 0 56px rgba(57, 255, 20, .75),
+        0 0 100px rgba(57, 255, 20, .45),
+        0 4px 0 rgba(0, 80, 0, .25);
+      letter-spacing: .04em;
+      transform: scale(.6); opacity: 0;
+    }
+    .finale-count.pop {
+      animation: finalePop .55s cubic-bezier(.2,.9,.3,1.25) forwards;
+    }
+    .finale-result {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 10vw, 5.5rem);
+      font-weight: 700;
+      color: #39ff14;
+      text-shadow:
+        0 0 14px #39ff14,
+        0 0 36px #39ff14,
+        0 0 70px rgba(57, 255, 20, .7);
+      letter-spacing: .08em;
+      opacity: 0; transform: scale(.7);
+    }
+    .finale-result.show {
+      animation: finalePop .7s cubic-bezier(.2,.9,.3,1.2) forwards;
+    }
+    @keyframes finalePop {
+      0% { opacity: 0; transform: scale(.55); filter: brightness(1.4); }
+      55% { opacity: 1; transform: scale(1.08); }
+      100% { opacity: 1; transform: scale(1); filter: brightness(1); }
+    }
+    .dash-stage.finale-hide,
+    .judges-bar.finale-hide {
+      opacity: 0; visibility: hidden;
+      transition: opacity .2s ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .finale-count.pop, .finale-result.show { animation: none; opacity: 1; transform: none; }
+    }
   </style>
 </head>
 <body>
@@ -571,6 +632,10 @@
       </div>
     </section>
     <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+    <div id="finaleOverlay" class="finale-overlay" aria-live="assertive" aria-hidden="true">
+      <div class="finale-count" id="finaleCount"></div>
+      <div class="finale-result" id="finaleResult">比賽結果</div>
+    </div>
 
     <!-- JUDGE -->
     <section id="view-judge" class="hidden">
@@ -681,6 +746,8 @@
     let scoreAnimTokens = {};
     let dashBooted = false;
     let lastDashCategoryId = null;
+    let finaleActive = false;
+    let finalePlayedFor = null; // category id already played
 
     const RANK_BADGE = { 1: "👑", 2: "🥈", 3: "🥉", 4: "🎀" };
     const SPARKLES = ["✨", "⭐", "🎊", "💫", "🎉"];
@@ -727,10 +794,103 @@
 
     let confettiCooldownUntil = 0;
     function celebrateScoreUpdate(count = 56) {
+      if (finaleActive) return;
       const now = Date.now();
       if (now < confettiCooldownUntil) return;
       confettiCooldownUntil = now + 900;
       if (view === "dash") burstConfetti(count);
+    }
+
+    function allVisibleJudgesDone(doneSet) {
+      const list = visibleJudges();
+      if (!list.length) return false;
+      return list.every((j) => doneSet.has(j.id));
+    }
+
+    function setDashFinaleHidden(hidden) {
+      document.querySelector("#view-dash .dash-stage")?.classList.toggle("finale-hide", hidden);
+      document.querySelector("#view-dash .judges-bar")?.classList.toggle("finale-hide", hidden);
+    }
+
+    function maybeStartFinale(snapshotDone, canAnimate) {
+      if (finaleActive) return false;
+      if (!isScoringOpen()) return false;
+      const catId = meta.active_category_id;
+      if (!catId) return false;
+      if (finalePlayedFor === catId) return false;
+      const done = judgeDoneSet();
+      if (!allVisibleJudgesDone(done)) return false;
+
+      // 首次載入／切換項目時若已齊票 → 唔播動畫，只鎖住避免重播
+      if (!canAnimate) {
+        finalePlayedFor = catId;
+        return false;
+      }
+      if (allVisibleJudgesDone(snapshotDone)) {
+        finalePlayedFor = catId;
+        return false;
+      }
+      startFinaleSequence();
+      return true;
+    }
+
+    async function startFinaleSequence() {
+      if (finaleActive) return;
+      const catId = meta.active_category_id;
+      if (!catId) return;
+      finaleActive = true;
+      finalePlayedFor = catId;
+
+      showView("dash");
+      $("podium").innerHTML = "";
+      $("podiumEmpty").classList.add("hidden");
+      $("dashTitle").textContent = "";
+      $("dashSub").textContent = "";
+      $("judgeChips").innerHTML = "";
+      setDashFinaleHidden(true);
+
+      const overlay = $("finaleOverlay");
+      const countEl = $("finaleCount");
+      const resultEl = $("finaleResult");
+      countEl.textContent = "";
+      countEl.classList.remove("pop");
+      countEl.style.display = "";
+      resultEl.classList.remove("show");
+      resultEl.style.display = "none";
+      overlay.classList.add("show");
+      overlay.setAttribute("aria-hidden", "false");
+
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const stepMs = reduced ? 180 : 900;
+
+      for (let n = 5; n >= 0; n--) {
+        countEl.classList.remove("pop");
+        void countEl.offsetWidth;
+        countEl.textContent = String(n);
+        countEl.classList.add("pop");
+        await sleep(stepMs);
+      }
+
+      countEl.style.display = "none";
+      countEl.classList.remove("pop");
+      resultEl.style.display = "";
+      void resultEl.offsetWidth;
+      resultEl.classList.add("show");
+      await sleep(reduced ? 700 : 1800);
+
+      overlay.classList.remove("show");
+      overlay.setAttribute("aria-hidden", "true");
+      resultEl.classList.remove("show");
+      resultEl.style.display = "none";
+      countEl.style.display = "";
+      countEl.textContent = "";
+
+      setDashFinaleHidden(false);
+      finaleActive = false;
+      renderDashboard();
+      confettiCooldownUntil = 0;
+      burstConfetti(96);
     }
 
     function burstConfetti(count = 48) {
@@ -875,14 +1035,19 @@
           display_category_id: mRes.data.display_category_id || null,
         };
       }
+      const prevCid = lastDashCategoryId;
+      const snapshotDone = new Set(prevDoneJudges);
+      const hadBoot = dashBooted;
       const cid = viewingCategoryId();
-      if (cid !== lastDashCategoryId) {
+      if (cid !== prevCid) {
         prevScoreBySlot = {};
         prevDoneJudges = new Set();
         dashBooted = false;
         lastDashCategoryId = cid;
+        finalePlayedFor = null;
       }
-      renderDashboard();
+      const startedFinale = maybeStartFinale(snapshotDone, hadBoot && cid === prevCid);
+      if (!startedFinale && !finaleActive) renderDashboard();
       if (view === "judge") renderJudgePanel();
       if (view === "setup") renderSetupPanel();
     }
@@ -934,6 +1099,20 @@
         prevScoreBySlot = {};
         prevDoneJudges = new Set();
         dashBooted = false;
+        setDashFinaleHidden(false);
+        return;
+      }
+
+      // 決賽倒數期間：排名／分數立刻消失
+      if (finaleActive) {
+        $("dashTitle").textContent = "";
+        $("dashSub").textContent = "";
+        $("podium").innerHTML = "";
+        $("podiumEmpty").classList.add("hidden");
+        $("judgeChips").innerHTML = "";
+        setDashFinaleHidden(true);
+        prevDoneJudges = judgeDoneSet();
+        dashBooted = true;
         return;
       }
 
@@ -1158,6 +1337,7 @@
       }
       meta.active_category_id = catId;
       meta.display_category_id = catId;
+      finalePlayedFor = null;
       $("setupCatMsg").innerHTML = `<div class="alert ok">已開啟「${escapeHtml(categoryById(catId)?.name || catId)}」評分</div>`;
       toast("已開啟評分項目");
       picks = {};
@@ -1200,6 +1380,7 @@
       prevScoreBySlot = {};
       prevDoneJudges = new Set();
       dashBooted = false;
+      if (finalePlayedFor === catId) finalePlayedFor = null;
       $("setupCatMsg").innerHTML = `<div class="alert ok">已重置「${escapeHtml(name)}」評分</div>`;
       toast("已重置評分");
       renderSetupPanel();
@@ -1252,8 +1433,10 @@
       toast("已提交評分！Dashboard 會即時更新");
       $("judgeScoreMsg").innerHTML = `<div class="alert ok">提交成功，多謝你的評分</div>`;
       await loadAll();
-      showView("dash");
-      celebrateScoreUpdate(64);
+      if (!finaleActive) {
+        showView("dash");
+        celebrateScoreUpdate(64);
+      }
     }
 
     async function saveTeams() {
@@ -1280,8 +1463,9 @@
       }
       channel = db.channel("game-live")
         .on("postgres_changes", { event: "*", schema: "public", table: "game_scores" }, () => {
-          celebrateScoreUpdate(58);
-          loadAll();
+          loadAll().then(() => {
+            if (!finaleActive) celebrateScoreUpdate(58);
+          });
         })
         .on("postgres_changes", { event: "*", schema: "public", table: "game_teams" }, () => loadAll())
         .on("postgres_changes", { event: "*", schema: "public", table: "game_meta" }, () => loadAll())
@@ -1397,8 +1581,28 @@
     const hash = (location.hash || "").replace("#", "");
     if (["dash", "judge", "setup"].includes(hash)) view = hash;
     showView(view);
-    if (new URLSearchParams(location.search).get("demo") === "1") {
+    const bootParams = new URLSearchParams(location.search);
+    if (bootParams.get("demo") === "1") {
       applyDemoDashboard();
+      if (bootParams.get("finale") === "1") {
+        // 本地預覽決賽動畫：補齊所有可見評審分數後觸發倒數
+        const list = visibleJudges();
+        const cid = meta.active_category_id || "uniform";
+        const slots = [1, 2, 3, 4];
+        scores = list.flatMap((j, ji) => slots.map((slot, si) => ({
+          judge_id: j.id,
+          team_slot: slot,
+          score: 10 - ((ji + si) % 5),
+          category_id: cid,
+        })));
+        const almostDone = new Set(list.slice(0, -1).map((j) => j.id));
+        prevDoneJudges = almostDone;
+        dashBooted = true;
+        lastDashCategoryId = cid;
+        finalePlayedFor = null;
+        renderDashboard();
+        setTimeout(() => maybeStartFinale(almostDone, true), 600);
+      }
     } else {
       loadAll().then(bindRealtime);
     }
