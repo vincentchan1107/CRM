@@ -549,15 +549,17 @@
     }
     .finale-count {
       font-family: var(--font-display);
-      font-size: clamp(7rem, 32vw, 16rem);
-      font-weight: 700; line-height: .9;
-      color: #39ff14;
+      font-size: clamp(14rem, 64vw, 32rem);
+      font-weight: 700; line-height: .85;
+      color: #3a6ea8;
+      -webkit-text-stroke: 0.035em #000;
+      paint-order: stroke fill;
       text-shadow:
-        0 0 12px #39ff14,
-        0 0 28px #39ff14,
-        0 0 56px rgba(57, 255, 20, .75),
-        0 0 100px rgba(57, 255, 20, .45),
-        0 4px 0 rgba(0, 80, 0, .25);
+        -3px -3px 0 #000,
+         3px -3px 0 #000,
+        -3px  3px 0 #000,
+         3px  3px 0 #000,
+         0 6px 0 rgba(0, 0, 0, .35);
       letter-spacing: .04em;
       transform: scale(.6); opacity: 0;
     }
@@ -566,13 +568,17 @@
     }
     .finale-result {
       font-family: var(--font-display);
-      font-size: clamp(2.4rem, 10vw, 5.5rem);
+      font-size: clamp(4.8rem, 20vw, 11rem);
       font-weight: 700;
-      color: #39ff14;
+      color: #3a6ea8;
+      -webkit-text-stroke: 0.03em #000;
+      paint-order: stroke fill;
       text-shadow:
-        0 0 14px #39ff14,
-        0 0 36px #39ff14,
-        0 0 70px rgba(57, 255, 20, .7);
+        -3px -3px 0 #000,
+         3px -3px 0 #000,
+        -3px  3px 0 #000,
+         3px  3px 0 #000,
+         0 5px 0 rgba(0, 0, 0, .3);
       letter-spacing: .08em;
       opacity: 0; transform: scale(.7);
     }
