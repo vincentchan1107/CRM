@@ -40,15 +40,25 @@
       overflow-x: hidden;
     }
     body::before {
-      content: "✦  ★  ♥  ✦  ★  ♥  ✦  ★";
+      content: "";
       position: fixed; inset: 0; pointer-events: none; z-index: 0;
-      opacity: .07; font-size: 2rem; letter-spacing: 1.2em;
-      transform: rotate(-12deg) scale(1.4); white-space: pre-wrap;
-      animation: floaty 18s linear infinite;
+      background-image:
+        radial-gradient(circle at 8% 18%, #ff8fb8 0 7px, transparent 8px),
+        radial-gradient(circle at 22% 72%, #7ec8ff 0 6px, transparent 7px),
+        radial-gradient(circle at 38% 28%, #ffd76a 0 8px, transparent 9px),
+        radial-gradient(circle at 55% 12%, #c4b0ff 0 6px, transparent 7px),
+        radial-gradient(circle at 68% 62%, #ff6a9e 0 9px, transparent 10px),
+        radial-gradient(circle at 82% 30%, #7dffa8 0 7px, transparent 8px),
+        radial-gradient(circle at 92% 78%, #ffb347 0 6px, transparent 7px),
+        radial-gradient(circle at 14% 48%, #ffc2d8 0 5px, transparent 6px),
+        radial-gradient(circle at 48% 88%, #8ec8ff 0 8px, transparent 9px),
+        radial-gradient(circle at 74% 44%, #ffd0e2 0 5px, transparent 6px);
+      opacity: .55;
+      animation: floaty 22s ease-in-out infinite alternate;
     }
     @keyframes floaty {
-      from { transform: rotate(-12deg) translateY(0) scale(1.4); }
-      to { transform: rotate(-12deg) translateY(-40px) scale(1.4); }
+      from { transform: translateY(0); }
+      to { transform: translateY(-18px); }
     }
     .wrap {
       position: relative; z-index: 1;
@@ -172,22 +182,45 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Dashboard */
+    /* Dashboard — match festive Top-4 reference */
     .hero-title {
       text-align: center; margin: 8px 0 18px; position: relative;
     }
+    .hero-heading {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin-top: 8px; flex-wrap: wrap;
+    }
+    .hero-deco {
+      font-size: clamp(1.2rem, 3vw, 1.7rem);
+      filter: drop-shadow(0 4px 8px rgba(255, 77, 141, .2));
+      animation: bobDeco 2.2s ease-in-out infinite;
+    }
+    .hero-deco:last-child { animation-delay: .4s; }
+    @keyframes bobDeco {
+      0%, 100% { transform: translateY(0) rotate(-6deg); }
+      50% { transform: translateY(-5px) rotate(6deg); }
+    }
     .hero-title h2 {
-      margin: 8px 0 0; font-family: var(--font-display); font-size: clamp(1.7rem, 4.2vw, 2.55rem);
-      background: linear-gradient(120deg, #ff4d8d, #ff8fb8 45%, #ffb347);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
+      margin: 0; font-family: var(--font-display);
+      font-size: clamp(1.85rem, 4.6vw, 2.75rem);
+      font-weight: 700;
+      color: #ff4d8d;
       letter-spacing: .01em;
-      animation: titleShimmer 4.5s ease-in-out infinite;
+      -webkit-text-stroke: 0.045em #fff;
+      paint-order: stroke fill;
+      text-shadow:
+        -3px -3px 0 #fff,
+         3px -3px 0 #fff,
+        -3px  3px 0 #fff,
+         3px  3px 0 #fff,
+         0 6px 16px rgba(255, 77, 141, .28);
+      animation: titleShimmer 3.2s ease-in-out infinite;
     }
     @keyframes titleShimmer {
       0%, 100% { filter: brightness(1); transform: scale(1); }
-      50% { filter: brightness(1.08); transform: scale(1.015); }
+      50% { filter: brightness(1.1); transform: scale(1.02); }
     }
-    .hero-title p { margin: 6px 0 0; color: var(--muted); font-weight: 700; }
+    .hero-title p { margin: 8px 0 0; color: var(--muted); font-weight: 700; }
     .live-pill {
       display: inline-flex; align-items: center; gap: 7px;
       background: linear-gradient(135deg, #ecfff3, #fff);
@@ -211,10 +244,10 @@
     }
     .dash-stage {
       position: relative;
-      background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,240,247,.9));
-      border: 1px solid #ffd0e2; border-radius: 28px;
-      box-shadow: var(--shadow); padding: 22px 18px 18px;
-      overflow: hidden;
+      background: linear-gradient(180deg, rgba(255,255,255,.96), rgba(255,240,247,.94));
+      border: 2px solid #ffd0e2; border-radius: 32px;
+      box-shadow: var(--shadow); padding: 26px 20px 20px;
+      overflow: visible;
     }
     .dash-stage::before {
       content: "";
@@ -231,20 +264,21 @@
     }
     .podium {
       position: relative; z-index: 1;
-      /* 第1 > 第2 > 第3 > 第4：闊度遞減 */
-      display: grid; grid-template-columns: 1.45fr 1.15fr 0.95fr 0.78fr; gap: 12px;
-      align-items: end; margin-bottom: 4px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+      align-items: stretch; margin-bottom: 4px;
     }
     @media (max-width: 820px) {
-      .podium { grid-template-columns: 1fr 1fr; align-items: stretch; }
+      .podium { grid-template-columns: 1fr 1fr; }
       .podium-card.rank-1 { grid-column: 1 / -1; }
     }
     .podium-card {
       position: relative; overflow: visible;
-      border-radius: 22px; padding: 18px 12px 14px;
+      border-radius: 26px; padding: 26px 14px 16px;
       background: linear-gradient(165deg, #fff, #ffe7f1);
-      border: 2px solid #ffc2d8;
+      border: 3px solid #ffc2d8;
+      box-shadow: 0 12px 28px rgba(225, 29, 108, .12);
       display: flex; flex-direction: column;
+      min-height: 210px;
       transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease;
       will-change: transform;
     }
@@ -253,37 +287,28 @@
       box-shadow: 0 18px 40px rgba(225, 29, 108, .2);
     }
     .podium-card.rank-1 {
-      background: linear-gradient(165deg, #fff8df, #ffe9c8 40%, #ffe0ec);
-      border: 3px solid #f5c542;
-      box-shadow: 0 16px 42px rgba(245, 184, 66, .35), inset 0 0 0 1px rgba(255,255,255,.6);
-      min-height: 248px;
-      padding: 30px 16px 16px;
+      background: linear-gradient(165deg, #fffcef, #ffe9c8 42%, #fff0f6);
+      border-color: #f5c542;
+      box-shadow: 0 16px 42px rgba(245, 184, 66, .35), inset 0 0 0 1px rgba(255,255,255,.65);
+      min-height: 236px;
+      padding-top: 32px;
       animation: champPulse 2.8s ease-in-out infinite;
     }
     .podium-card.rank-2 {
       background: linear-gradient(165deg, #fff, #ffe0ec);
-      border-color: #ff9ec0;
-      min-height: 210px;
-      padding-top: 24px;
+      border-color: #ff8fb8;
     }
     .podium-card.rank-3 {
       background: linear-gradient(165deg, #fff, #e5f4ff);
-      border-color: #8ec8ff;
-      min-height: 178px;
-      padding-top: 22px;
+      border-color: #7ec8ff;
     }
     .podium-card.rank-4 {
       background: linear-gradient(165deg, #fff, #f0e8ff);
-      border-color: #c4b0ff;
-      min-height: 152px;
-      padding-top: 20px;
+      border-color: #b9a3ff;
     }
     @media (max-width: 820px) {
-      .podium-card.rank-1,
-      .podium-card.rank-2,
-      .podium-card.rank-3,
-      .podium-card.rank-4 { min-height: 160px; }
-      .podium-card.rank-1 { min-height: 200px; }
+      .podium-card { min-height: 180px; }
+      .podium-card.rank-1 { min-height: 210px; }
     }
     @keyframes champPulse {
       0%, 100% { box-shadow: 0 16px 42px rgba(245, 184, 66, .32), inset 0 0 0 1px rgba(255,255,255,.6); }
@@ -320,33 +345,42 @@
       50% { opacity: 1; transform: translateY(-8px) scale(1.15) rotate(12deg); }
     }
     .podium-card .rank {
-      font-family: var(--font-display); font-size: 1.85rem; color: var(--pink);
+      font-family: var(--font-display); font-size: 2rem; color: var(--pink);
       line-height: 1;
+      -webkit-text-stroke: 0.03em #fff;
+      paint-order: stroke fill;
+      text-shadow: -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff, 2px 2px 0 #fff;
     }
-    .podium-card.rank-1 .rank { font-size: 2.35rem; color: #d97706; }
-    .podium-card.rank-2 .rank { font-size: 2rem; }
-    .podium-card.rank-3 .rank { font-size: 1.75rem; }
-    .podium-card.rank-4 .rank { font-size: 1.55rem; }
+    .podium-card.rank-1 .rank { font-size: 2.35rem; color: #e8a317; }
+    .podium-card.rank-2 .rank { color: #6b7280; }
+    .podium-card.rank-3 .rank { color: #ea580c; }
+    .podium-card.rank-4 .rank { color: #7c5cff; }
     .podium-card .name {
-      margin-top: 8px; font-size: 1.05rem; font-weight: 800;
+      margin-top: 10px; font-size: 1.08rem; font-weight: 800;
       word-break: break-word; overflow-wrap: anywhere;
       white-space: normal; overflow: visible;
       flex: 1 1 auto;
       line-height: 1.25;
+      color: #3b1235;
     }
-    .podium-card.rank-1 .name { font-size: 1.28rem; }
-    .podium-card.rank-2 .name { font-size: 1.08rem; }
-    .podium-card.rank-3 .name { font-size: .98rem; }
-    .podium-card.rank-4 .name { font-size: .9rem; }
+    .podium-card.rank-1 .name { font-size: 1.18rem; }
     .podium-card .score {
-      margin-top: auto; padding-top: 8px; font-family: var(--font-display);
-      font-size: 2.05rem; color: var(--pink-deep);
-      letter-spacing: .02em;
+      margin-top: auto; padding-top: 10px; font-family: var(--font-display);
+      font-size: 2.55rem; color: var(--pink-deep);
+      letter-spacing: .02em; line-height: 1;
+      -webkit-text-stroke: 0.035em #fff;
+      paint-order: stroke fill;
+      text-shadow:
+        -2px -2px 0 #fff,
+         2px -2px 0 #fff,
+        -2px  2px 0 #fff,
+         2px  2px 0 #fff,
+         0 4px 10px rgba(255, 77, 141, .18);
     }
-    .podium-card.rank-1 .score { font-size: 2.85rem; color: #c2410c; }
-    .podium-card.rank-2 .score { font-size: 2.35rem; }
-    .podium-card.rank-3 .score { font-size: 2.05rem; }
-    .podium-card.rank-4 .score { font-size: 1.8rem; }
+    .podium-card.rank-1 .score { font-size: 3.1rem; color: #ea8c1a; }
+    .podium-card.rank-2 .score { color: #ff4d8d; }
+    .podium-card.rank-3 .score { color: #3aa0e8; }
+    .podium-card.rank-4 .score { color: #8b6cff; }
     .podium-card .score.flash {
       animation: scoreFlash .55s ease;
     }
@@ -666,7 +700,11 @@
     <section id="view-dash">
       <div class="hero-title">
         <div class="live-pill"><i></i> LIVE 即時更新</div>
-        <h2 id="dashTitle">未有評分項目</h2>
+        <div class="hero-heading">
+          <span class="hero-deco" aria-hidden="true">✨🎉</span>
+          <h2 id="dashTitle">未有評分項目</h2>
+          <span class="hero-deco" aria-hidden="true">👑🎊</span>
+        </div>
         <p id="dashSub">請喺活動設定開啟一個評分項目</p>
       </div>
       <div class="dash-stage">
@@ -805,7 +843,7 @@
     let finalePlayedFor = new Set(); // category ids that already played finale for current completion
     let demoMode = false;
 
-    const RANK_BADGE = { 1: "👑", 2: "🥈", 3: "🥉", 4: "🎀" };
+    const RANK_BADGE = { 1: "👑", 2: "🥈", 3: "🥉", 4: "🏅" };
     const SPARKLES = ["✨", "⭐", "🎊", "💫", "🎉"];
 
     function categoryById(id) {
