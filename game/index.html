@@ -551,44 +551,73 @@
       font-family: var(--font-display);
       font-size: clamp(14rem, 64vw, 32rem);
       font-weight: 700; line-height: .85;
-      color: #3a6ea8;
-      -webkit-text-stroke: 0.035em #000;
+      color: #c85bb5;
+      -webkit-text-stroke: 0.035em #fff;
       paint-order: stroke fill;
-      text-shadow:
-        -3px -3px 0 #000,
-         3px -3px 0 #000,
-        -3px  3px 0 #000,
-         3px  3px 0 #000,
-         0 6px 0 rgba(0, 0, 0, .35);
       letter-spacing: .04em;
       transform: scale(.6); opacity: 0;
+      --finale-glow: 0 0 10px rgba(255, 255, 255, .85),
+        0 0 24px rgba(220, 120, 210, .75),
+        0 0 48px rgba(180, 70, 200, .55);
+      --finale-edge:
+        -3px -3px 0 #fff,
+         3px -3px 0 #fff,
+        -3px  3px 0 #fff,
+         3px  3px 0 #fff;
+      text-shadow: var(--finale-edge), var(--finale-glow);
     }
     .finale-count.pop {
-      animation: finalePop .55s cubic-bezier(.2,.9,.3,1.25) forwards;
+      animation:
+        finalePop .55s cubic-bezier(.2,.9,.3,1.25) forwards,
+        finaleFlash .55s ease-in-out .2s infinite;
     }
     .finale-result {
       font-family: var(--font-display);
       font-size: clamp(4.8rem, 20vw, 11rem);
       font-weight: 700;
-      color: #3a6ea8;
-      -webkit-text-stroke: 0.03em #000;
+      color: #c85bb5;
+      -webkit-text-stroke: 0.03em #fff;
       paint-order: stroke fill;
-      text-shadow:
-        -3px -3px 0 #000,
-         3px -3px 0 #000,
-        -3px  3px 0 #000,
-         3px  3px 0 #000,
-         0 5px 0 rgba(0, 0, 0, .3);
       letter-spacing: .08em;
       opacity: 0; transform: scale(.7);
+      --finale-glow: 0 0 10px rgba(255, 255, 255, .85),
+        0 0 24px rgba(220, 120, 210, .75),
+        0 0 48px rgba(180, 70, 200, .55);
+      --finale-edge:
+        -3px -3px 0 #fff,
+         3px -3px 0 #fff,
+        -3px  3px 0 #fff,
+         3px  3px 0 #fff;
+      text-shadow: var(--finale-edge), var(--finale-glow);
     }
     .finale-result.show {
-      animation: finalePop .7s cubic-bezier(.2,.9,.3,1.2) forwards;
+      animation:
+        finalePop .7s cubic-bezier(.2,.9,.3,1.2) forwards,
+        finaleFlash .55s ease-in-out .25s infinite;
     }
     @keyframes finalePop {
-      0% { opacity: 0; transform: scale(.55); filter: brightness(1.4); }
+      0% { opacity: 0; transform: scale(.55); }
       55% { opacity: 1; transform: scale(1.08); }
-      100% { opacity: 1; transform: scale(1); filter: brightness(1); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes finaleFlash {
+      0%, 100% {
+        filter: brightness(1) saturate(1);
+        text-shadow:
+          var(--finale-edge),
+          0 0 8px rgba(255, 255, 255, .7),
+          0 0 18px rgba(200, 91, 181, .55),
+          0 0 36px rgba(160, 60, 190, .35);
+      }
+      50% {
+        filter: brightness(1.55) saturate(1.2);
+        text-shadow:
+          var(--finale-edge),
+          0 0 16px #fff,
+          0 0 28px rgba(255, 210, 245, .95),
+          0 0 48px rgba(220, 120, 210, .9),
+          0 0 72px rgba(180, 70, 200, .75);
+      }
     }
     .dash-stage.finale-hide,
     .judges-bar.finale-hide {
@@ -596,7 +625,9 @@
       transition: opacity .2s ease;
     }
     @media (prefers-reduced-motion: reduce) {
-      .finale-count.pop, .finale-result.show { animation: none; opacity: 1; transform: none; }
+      .finale-count.pop, .finale-result.show {
+        animation: none; opacity: 1; transform: none; filter: none;
+      }
     }
   </style>
 </head>
