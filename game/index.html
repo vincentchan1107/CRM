@@ -489,18 +489,36 @@
     }
     .cat-card {
       border: 1px solid #ffd0e2; border-radius: 18px; padding: 12px 14px;
-      background: #fff7fb; display: flex; flex-wrap: wrap; gap: 10px;
-      align-items: center; justify-content: space-between;
+      background: #fff7fb; display: flex; flex-direction: column; gap: 10px;
     }
     .cat-card.open {
       background: linear-gradient(135deg, #ffe7f1, #fff8df);
       border-color: #ff8fb8; box-shadow: 0 8px 22px rgba(255, 77, 141, .16);
+    }
+    .cat-card-top {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      align-items: center; justify-content: space-between;
     }
     .cat-card .cat-name {
       font-weight: 800; font-size: .95rem; font-family: var(--font-display);
     }
     .cat-card .cat-meta { color: var(--muted); font-size: .75rem; font-weight: 700; margin-top: 2px; }
     .cat-card .cat-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cat-judge-reset-label {
+      color: var(--muted); font-size: .72rem; font-weight: 700; margin: 0 0 6px;
+    }
+    .cat-judge-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .setup-judge-chip {
+      border: 1px solid #e5e7eb; background: #f9fafb; color: #9ca3af;
+      border-radius: 999px; padding: 5px 10px; font-size: .72rem; font-weight: 800;
+      cursor: not-allowed; font-family: inherit;
+    }
+    .setup-judge-chip.done {
+      background: #ffe4ef; color: var(--pink-deep); border-color: #ff8fb8; cursor: pointer;
+    }
+    .setup-judge-chip.done:hover {
+      background: #ffd0e2; transform: translateY(-1px);
+    }
     .btn-sm { padding: 8px 12px; font-size: .78rem; }
     .btn-danger {
       background: #fff; color: #b42318; border: 1px solid #ffb4b4;
@@ -513,6 +531,67 @@
     .status-chip.off { background: #f3f4f6; color: #6b7280; }
     .setup-block { margin-top: 18px; padding-top: 14px; border-top: 1px dashed #ffd0e2; }
     .setup-block h3 { margin: 0 0 6px; font-family: var(--font-display); font-size: 1.15rem; }
+
+    /* Finale: last judge → countdown → 比賽結果 */
+    .finale-overlay {
+      position: fixed; inset: 0; z-index: 120;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 12px;
+      background:
+        radial-gradient(900px 600px at 15% 20%, rgba(255, 182, 217, .95), transparent 55%),
+        radial-gradient(800px 520px at 90% 10%, rgba(126, 200, 255, .9), transparent 50%),
+        linear-gradient(145deg, #ffc2e0 0%, #b8d9ff 42%, #d4c4ff 100%);
+      opacity: 0; pointer-events: none;
+      transition: opacity .35s ease;
+    }
+    .finale-overlay.show {
+      opacity: 1; pointer-events: auto;
+    }
+    .finale-count {
+      font-family: var(--font-display);
+      font-size: clamp(7rem, 32vw, 16rem);
+      font-weight: 700; line-height: .9;
+      color: #39ff14;
+      text-shadow:
+        0 0 12px #39ff14,
+        0 0 28px #39ff14,
+        0 0 56px rgba(57, 255, 20, .75),
+        0 0 100px rgba(57, 255, 20, .45),
+        0 4px 0 rgba(0, 80, 0, .25);
+      letter-spacing: .04em;
+      transform: scale(.6); opacity: 0;
+    }
+    .finale-count.pop {
+      animation: finalePop .55s cubic-bezier(.2,.9,.3,1.25) forwards;
+    }
+    .finale-result {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 10vw, 5.5rem);
+      font-weight: 700;
+      color: #39ff14;
+      text-shadow:
+        0 0 14px #39ff14,
+        0 0 36px #39ff14,
+        0 0 70px rgba(57, 255, 20, .7);
+      letter-spacing: .08em;
+      opacity: 0; transform: scale(.7);
+    }
+    .finale-result.show {
+      animation: finalePop .7s cubic-bezier(.2,.9,.3,1.2) forwards;
+    }
+    @keyframes finalePop {
+      0% { opacity: 0; transform: scale(.55); filter: brightness(1.4); }
+      55% { opacity: 1; transform: scale(1.08); }
+      100% { opacity: 1; transform: scale(1); filter: brightness(1); }
+    }
+    .dash-stage.finale-hide,
+    .judges-bar.finale-hide {
+      opacity: 0; visibility: hidden;
+      transition: opacity .2s ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .finale-count.pop, .finale-result.show { animation: none; opacity: 1; transform: none; }
+    }
   </style>
 </head>
 <body>
@@ -571,6 +650,10 @@
       </div>
     </section>
     <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+    <div id="finaleOverlay" class="finale-overlay" aria-live="assertive" aria-hidden="true">
+      <div class="finale-count" id="finaleCount"></div>
+      <div class="finale-result" id="finaleResult">比賽結果</div>
+    </div>
 
     <!-- JUDGE -->
     <section id="view-judge" class="hidden">
@@ -618,7 +701,7 @@
 
         <div class="setup-block" style="margin-top:8px;padding-top:0;border:0">
           <h3>評分項目</h3>
-          <p class="hint">開啟後 Dashboard 標題會換成項目名；可單獨重置該項目分數</p>
+          <p class="hint">開啟後 Dashboard 標題會換成項目名；可重置全部，或點選個別評審重置其分數</p>
           <div class="cat-grid" id="categorySetupGrid"></div>
           <div id="setupCatMsg"></div>
         </div>
@@ -681,6 +764,9 @@
     let scoreAnimTokens = {};
     let dashBooted = false;
     let lastDashCategoryId = null;
+    let finaleActive = false;
+    let finalePlayedFor = new Set(); // category ids that already played finale for current completion
+    let demoMode = false;
 
     const RANK_BADGE = { 1: "👑", 2: "🥈", 3: "🥉", 4: "🎀" };
     const SPARKLES = ["✨", "⭐", "🎊", "💫", "🎉"];
@@ -707,12 +793,27 @@
       if (!cid) return [];
       return scores.filter((s) => s.category_id === cid);
     }
-    function visibleJudges() {
+    function judgesForCategory(catId) {
       const list = (judges.length ? judges : JUDGE_ORDER.map((id) => ({ id, display_name: id.toUpperCase() }))).slice();
-      const showMikron = isPhotoOpen();
+      const cat = categoryById(catId);
+      const showMikron = !!(cat && cat.special_mikron);
       return list
         .filter((j) => showMikron || j.id !== "mikron")
         .sort((a, b) => JUDGE_ORDER.indexOf(a.id) - JUDGE_ORDER.indexOf(b.id));
+    }
+
+    function visibleJudges() {
+      return judgesForCategory(viewingCategoryId());
+    }
+
+    function judgeDoneSetForCategory(catId) {
+      if (!catId) return new Set();
+      const counts = {};
+      for (const sc of scores) {
+        if (sc.category_id !== catId) continue;
+        counts[sc.judge_id] = (counts[sc.judge_id] || 0) + 1;
+      }
+      return new Set(Object.keys(counts).filter((id) => counts[id] >= 4));
     }
 
     const $ = (id) => document.getElementById(id);
@@ -727,10 +828,115 @@
 
     let confettiCooldownUntil = 0;
     function celebrateScoreUpdate(count = 56) {
+      if (finaleActive) return;
       const now = Date.now();
       if (now < confettiCooldownUntil) return;
       confettiCooldownUntil = now + 900;
       if (view === "dash") burstConfetti(count);
+    }
+
+    function allVisibleJudgesDone(doneSet) {
+      const list = visibleJudges();
+      if (!list.length) return false;
+      return list.every((j) => doneSet.has(j.id));
+    }
+
+    function setDashFinaleHidden(hidden) {
+      document.querySelector("#view-dash .dash-stage")?.classList.toggle("finale-hide", hidden);
+      document.querySelector("#view-dash .judges-bar")?.classList.toggle("finale-hide", hidden);
+    }
+
+    function clearFinaleLockIfIncomplete(catId) {
+      if (!catId) return;
+      const list = judgesForCategory(catId);
+      const done = judgeDoneSetForCategory(catId);
+      if (!list.length || !list.every((j) => done.has(j.id))) {
+        finalePlayedFor.delete(catId);
+      }
+    }
+
+    function maybeStartFinale(snapshotDone, canAnimate) {
+      if (finaleActive) return false;
+      if (!isScoringOpen()) return false;
+      const catId = meta.active_category_id;
+      if (!catId) return false;
+      const done = judgeDoneSet();
+      if (!allVisibleJudgesDone(done)) {
+        finalePlayedFor.delete(catId);
+        return false;
+      }
+      if (finalePlayedFor.has(catId)) return false;
+
+      // 首次載入／切換項目時若已齊票 → 唔播動畫，只鎖住避免重播
+      if (!canAnimate) {
+        finalePlayedFor.add(catId);
+        return false;
+      }
+      if (allVisibleJudgesDone(snapshotDone)) {
+        finalePlayedFor.add(catId);
+        return false;
+      }
+      startFinaleSequence();
+      return true;
+    }
+
+    async function startFinaleSequence() {
+      if (finaleActive) return;
+      const catId = meta.active_category_id;
+      if (!catId) return;
+      finaleActive = true;
+      finalePlayedFor.add(catId);
+
+      showView("dash");
+      $("podium").innerHTML = "";
+      $("podiumEmpty").classList.add("hidden");
+      $("dashTitle").textContent = "";
+      $("dashSub").textContent = "";
+      $("judgeChips").innerHTML = "";
+      setDashFinaleHidden(true);
+
+      const overlay = $("finaleOverlay");
+      const countEl = $("finaleCount");
+      const resultEl = $("finaleResult");
+      countEl.textContent = "";
+      countEl.classList.remove("pop");
+      countEl.style.display = "";
+      resultEl.classList.remove("show");
+      resultEl.style.display = "none";
+      overlay.classList.add("show");
+      overlay.setAttribute("aria-hidden", "false");
+
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const stepMs = reduced ? 180 : 900;
+
+      for (let n = 5; n >= 0; n--) {
+        countEl.classList.remove("pop");
+        void countEl.offsetWidth;
+        countEl.textContent = String(n);
+        countEl.classList.add("pop");
+        await sleep(stepMs);
+      }
+
+      countEl.style.display = "none";
+      countEl.classList.remove("pop");
+      resultEl.style.display = "";
+      void resultEl.offsetWidth;
+      resultEl.classList.add("show");
+      await sleep(reduced ? 700 : 1800);
+
+      overlay.classList.remove("show");
+      overlay.setAttribute("aria-hidden", "true");
+      resultEl.classList.remove("show");
+      resultEl.style.display = "none";
+      countEl.style.display = "";
+      countEl.textContent = "";
+
+      setDashFinaleHidden(false);
+      finaleActive = false;
+      renderDashboard();
+      confettiCooldownUntil = 0;
+      burstConfetti(96);
     }
 
     function burstConfetti(count = 48) {
@@ -875,14 +1081,19 @@
           display_category_id: mRes.data.display_category_id || null,
         };
       }
+      const prevCid = lastDashCategoryId;
+      const snapshotDone = new Set(prevDoneJudges);
+      const hadBoot = dashBooted;
       const cid = viewingCategoryId();
-      if (cid !== lastDashCategoryId) {
+      if (cid !== prevCid) {
         prevScoreBySlot = {};
         prevDoneJudges = new Set();
         dashBooted = false;
         lastDashCategoryId = cid;
       }
-      renderDashboard();
+      if (meta.active_category_id) clearFinaleLockIfIncomplete(meta.active_category_id);
+      const startedFinale = maybeStartFinale(snapshotDone, hadBoot && cid === prevCid);
+      if (!startedFinale && !finaleActive) renderDashboard();
       if (view === "judge") renderJudgePanel();
       if (view === "setup") renderSetupPanel();
     }
@@ -934,6 +1145,20 @@
         prevScoreBySlot = {};
         prevDoneJudges = new Set();
         dashBooted = false;
+        setDashFinaleHidden(false);
+        return;
+      }
+
+      // 決賽倒數期間：排名／分數立刻消失
+      if (finaleActive) {
+        $("dashTitle").textContent = "";
+        $("dashSub").textContent = "";
+        $("podium").innerHTML = "";
+        $("podiumEmpty").classList.add("hidden");
+        $("judgeChips").innerHTML = "";
+        setDashFinaleHidden(true);
+        prevDoneJudges = judgeDoneSet();
+        dashBooted = true;
         return;
       }
 
@@ -1109,20 +1334,41 @@
       $("categorySetupGrid").innerHTML = list.map((c) => {
         const isOpen = meta.active_category_id === c.id;
         const scoreN = scores.filter((s) => s.category_id === c.id).length;
+        const done = judgeDoneSetForCategory(c.id);
+        const catJudges = judgesForCategory(c.id);
+        const doneN = catJudges.filter((j) => done.has(j.id)).length;
         const mikronNote = c.special_mikron ? " · 特別評審 MIKRON（分數雙倍）" : "";
+        const judgeChips = catJudges.map((j) => {
+          const isDone = done.has(j.id);
+          const label = j.id === "mikron" ? "MIKRON ×2" : (j.display_name || j.id.toUpperCase());
+          return `<button type="button"
+            class="setup-judge-chip ${isDone ? "done" : ""}"
+            data-reset-judge="${escapeHtml(j.id)}"
+            data-reset-judge-cat="${escapeHtml(c.id)}"
+            ${isDone ? "" : "disabled"}
+            title="${isDone ? `重置 ${escapeHtml(label)} 喺此項目嘅評分` : "尚未提交"}">
+            ${escapeHtml(label)}${isDone ? " ✓" : ""}
+          </button>`;
+        }).join("");
         return `<div class="cat-card ${isOpen ? "open" : ""}" data-cat="${escapeHtml(c.id)}">
-          <div>
-            <div class="cat-name">${escapeHtml(c.name)}</div>
-            <div class="cat-meta">
-              <span class="status-chip ${isOpen ? "on" : "off"}">${isOpen ? "● 評分中" : "○ 已關閉"}</span>
-              分數記錄 ${scoreN} 筆${mikronNote}
+          <div class="cat-card-top">
+            <div>
+              <div class="cat-name">${escapeHtml(c.name)}</div>
+              <div class="cat-meta">
+                <span class="status-chip ${isOpen ? "on" : "off"}">${isOpen ? "● 評分中" : "○ 已關閉"}</span>
+                已評 ${doneN}/${catJudges.length} · 分數記錄 ${scoreN} 筆${mikronNote}
+              </div>
+            </div>
+            <div class="cat-actions">
+              ${isOpen
+                ? `<button type="button" class="btn btn-ink btn-sm" data-close-cat="${escapeHtml(c.id)}">關閉評分</button>`
+                : `<button type="button" class="btn btn-pink btn-sm" data-open-cat="${escapeHtml(c.id)}">開啟評分</button>`}
+              <button type="button" class="btn btn-danger btn-sm" data-reset-cat="${escapeHtml(c.id)}">重置全部</button>
             </div>
           </div>
-          <div class="cat-actions">
-            ${isOpen
-              ? `<button type="button" class="btn btn-ink btn-sm" data-close-cat="${escapeHtml(c.id)}">關閉評分</button>`
-              : `<button type="button" class="btn btn-pink btn-sm" data-open-cat="${escapeHtml(c.id)}">開啟評分</button>`}
-            <button type="button" class="btn btn-danger btn-sm" data-reset-cat="${escapeHtml(c.id)}">重置評分</button>
+          <div class="cat-judge-reset">
+            <p class="cat-judge-reset-label">點選評審 → 重置該評審喺此項目嘅分數（可再評）</p>
+            <div class="cat-judge-chips">${judgeChips}</div>
           </div>
         </div>`;
       }).join("");
@@ -1135,6 +1381,9 @@
       });
       $("categorySetupGrid").querySelectorAll("[data-reset-cat]").forEach((btn) => {
         btn.onclick = () => resetCategory(btn.dataset.resetCat);
+      });
+      $("categorySetupGrid").querySelectorAll("[data-reset-judge]").forEach((btn) => {
+        btn.onclick = () => resetJudgeCategoryScores(btn.dataset.resetJudgeCat, btn.dataset.resetJudge);
       });
 
       $("teamSetupGrid").innerHTML = teams.map((t) => `
@@ -1158,6 +1407,7 @@
       }
       meta.active_category_id = catId;
       meta.display_category_id = catId;
+      clearFinaleLockIfIncomplete(catId);
       $("setupCatMsg").innerHTML = `<div class="alert ok">已開啟「${escapeHtml(categoryById(catId)?.name || catId)}」評分</div>`;
       toast("已開啟評分項目");
       picks = {};
@@ -1191,17 +1441,58 @@
       if (!dbReady) return;
       const name = categoryById(catId)?.name || catId;
       if (!confirm(`確定重置「${name}」嘅所有評分？此操作不可復原。`)) return;
-      const { error } = await db.from("game_scores").delete().eq("category_id", catId);
-      if (error) {
-        $("setupCatMsg").innerHTML = `<div class="alert err">重置失敗：${escapeHtml(error.message)}</div>`;
-        return;
+      if (!demoMode) {
+        const { error } = await db.from("game_scores").delete().eq("category_id", catId);
+        if (error) {
+          $("setupCatMsg").innerHTML = `<div class="alert err">重置失敗：${escapeHtml(error.message)}</div>`;
+          return;
+        }
       }
       scores = scores.filter((s) => s.category_id !== catId);
       prevScoreBySlot = {};
       prevDoneJudges = new Set();
       dashBooted = false;
-      $("setupCatMsg").innerHTML = `<div class="alert ok">已重置「${escapeHtml(name)}」評分</div>`;
-      toast("已重置評分");
+      finalePlayedFor.delete(catId);
+      $("setupCatMsg").innerHTML = `<div class="alert ok">已重置「${escapeHtml(name)}」全部評分</div>`;
+      toast("已重置全部評分");
+      renderSetupPanel();
+      renderDashboard();
+      if (view === "judge") renderJudgePanel();
+    }
+
+    async function resetJudgeCategoryScores(catId, judgeId) {
+      if (!dbReady || !catId || !judgeId) return;
+      const catName = categoryById(catId)?.name || catId;
+      const judge = judges.find((j) => j.id === judgeId);
+      const judgeName = judgeId === "mikron"
+        ? "MIKRON"
+        : (judge?.display_name || judgeId.toUpperCase());
+      if (!confirm(`確定重置「${judgeName}」喺「${catName}」嘅評分？重置後該評審可以再評。`)) return;
+      if (!demoMode) {
+        const { error } = await db.from("game_scores")
+          .delete()
+          .eq("category_id", catId)
+          .eq("judge_id", judgeId);
+        if (error) {
+          $("setupCatMsg").innerHTML = `<div class="alert err">重置失敗：${escapeHtml(error.message)}</div>`;
+          return;
+        }
+        // 兼容舊 sopha id
+        if (judgeId === "sophia") {
+          await db.from("game_scores").delete().eq("category_id", catId).eq("judge_id", "sopha");
+        }
+      }
+      scores = scores.filter((s) => !(s.category_id === catId && (s.judge_id === judgeId || (judgeId === "sophia" && s.judge_id === "sopha"))));
+      if (meta.active_category_id === catId || viewingCategoryId() === catId) {
+        prevScoreBySlot = {};
+        prevDoneJudges = new Set(judgeDoneSetForCategory(catId));
+        dashBooted = true;
+      }
+      finalePlayedFor.delete(catId);
+      $("setupCatMsg").innerHTML = `<div class="alert ok">已重置「${escapeHtml(judgeName)}」喺「${escapeHtml(catName)}」嘅評分</div>`;
+      toast(`已重置 ${judgeName}`);
+      // 若重置嘅係當前登入評審，清本地 picks 令佢可再交
+      if (judgeSession?.id === judgeId) picks = {};
       renderSetupPanel();
       renderDashboard();
       if (view === "judge") renderJudgePanel();
@@ -1252,8 +1543,10 @@
       toast("已提交評分！Dashboard 會即時更新");
       $("judgeScoreMsg").innerHTML = `<div class="alert ok">提交成功，多謝你的評分</div>`;
       await loadAll();
-      showView("dash");
-      celebrateScoreUpdate(64);
+      if (!finaleActive) {
+        showView("dash");
+        celebrateScoreUpdate(64);
+      }
     }
 
     async function saveTeams() {
@@ -1280,8 +1573,9 @@
       }
       channel = db.channel("game-live")
         .on("postgres_changes", { event: "*", schema: "public", table: "game_scores" }, () => {
-          celebrateScoreUpdate(58);
-          loadAll();
+          loadAll().then(() => {
+            if (!finaleActive) celebrateScoreUpdate(58);
+          });
         })
         .on("postgres_changes", { event: "*", schema: "public", table: "game_teams" }, () => loadAll())
         .on("postgres_changes", { event: "*", schema: "public", table: "game_meta" }, () => loadAll())
@@ -1354,6 +1648,7 @@
     $("btnSaveTeams").onclick = () => saveTeams();
 
     function applyDemoDashboard() {
+      demoMode = true;
       dbReady = true;
       $("dbBanner").classList.add("hidden");
       teams = Array.from({ length: 8 }, (_, i) => ({ slot: i + 1, name: "" }));
@@ -1382,6 +1677,7 @@
       dashBooted = false;
       prevDoneJudges = new Set();
       lastDashCategoryId = null;
+      finalePlayedFor = new Set();
       renderDashboard();
       renderJudgePanel();
       renderSetupPanel();
@@ -1397,8 +1693,28 @@
     const hash = (location.hash || "").replace("#", "");
     if (["dash", "judge", "setup"].includes(hash)) view = hash;
     showView(view);
-    if (new URLSearchParams(location.search).get("demo") === "1") {
+    const bootParams = new URLSearchParams(location.search);
+    if (bootParams.get("demo") === "1") {
       applyDemoDashboard();
+      if (bootParams.get("finale") === "1") {
+        // 本地預覽決賽動畫：補齊所有可見評審分數後觸發倒數
+        const list = visibleJudges();
+        const cid = meta.active_category_id || "uniform";
+        const slots = [1, 2, 3, 4];
+        scores = list.flatMap((j, ji) => slots.map((slot, si) => ({
+          judge_id: j.id,
+          team_slot: slot,
+          score: 10 - ((ji + si) % 5),
+          category_id: cid,
+        })));
+        const almostDone = new Set(list.slice(0, -1).map((j) => j.id));
+        prevDoneJudges = almostDone;
+        dashBooted = true;
+        lastDashCategoryId = cid;
+        finalePlayedFor.delete(cid);
+        renderDashboard();
+        setTimeout(() => maybeStartFinale(almostDone, true), 600);
+      }
     } else {
       loadAll().then(bindRealtime);
     }
