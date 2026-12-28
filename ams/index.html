@@ -641,7 +641,7 @@
       </label>
       <button class="btn btn-primary" type="submit">登入並讀取會議</button>
       <button id="demo-btn" class="btn btn-ghost" type="button">先睇示範畫面</button>
-      <p class="login-note">手機請打開 http://achiever-ai.cloud/ams 。這部電腦要保持開機，並開住對外連線。密碼只會送到這部電腦，再登入舊 AMS，不會寫入這個 HTML 檔。</p>
+      <p class="login-note">請先打開伺服器手機上的 AMS Server App，再用它顯示的網址登入。伺服器手機要保持 App 開住同上網。密碼只會送到那部伺服器手機，再登入舊 AMS，不會寫入這個 HTML 檔。</p>
     </form>
   </section>
 
@@ -1002,23 +1002,51 @@
       renderTimeline();
     }
 
-    const API_BASE = (
-      location.hostname.endsWith("github.io") ||
-      location.hostname === "achiever-ai.cloud" ||
-      location.hostname === "www.achiever-ai.cloud"
-    )
-      ? "https://delivered-pediatric-radio-lands.trycloudflare.com"
-      : "";
+    const API_STORE = "ams.apiBase";
+    const DEFAULT_TUNNEL = "https://delivered-pediatric-radio-lands.trycloudflare.com";
+
+    function hostedPage() {
+      return location.hostname.endsWith("github.io")
+        || location.hostname === "achiever-ai.cloud"
+        || location.hostname === "www.achiever-ai.cloud";
+    }
+
+    function normalizeApi(value) {
+      return String(value || "").trim().replace(/\/$/, "");
+    }
+
+    function validTunnel(value) {
+      return /^https:\/\/[a-z0-9.-]+\.trycloudflare\.com$/i.test(value);
+    }
+
+    function pickApiBase() {
+      if (!hostedPage()) return "";
+      const fromQuery = normalizeApi(new URLSearchParams(location.search).get("api"));
+      if (validTunnel(fromQuery)) {
+        localStorage.setItem(API_STORE, fromQuery);
+        return fromQuery;
+      }
+      const saved = normalizeApi(localStorage.getItem(API_STORE));
+      if (validTunnel(saved)) return saved;
+      return DEFAULT_TUNNEL;
+    }
+
+    let API_BASE = pickApiBase();
 
     async function api(path, payload) {
       if (location.protocol === "file:") {
         throw new Error("請用 start.bat 開啟，不要直接打開 HTML 檔。");
       }
-      const response = await fetch(API_BASE + path, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload || {})
-      });
+      let response;
+      try {
+        response = await fetch(API_BASE + path, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload || {})
+        });
+      } catch (err) {
+        throw new Error("未能連接 AMS 伺服器。請先打開伺服器手機上的 AMS Server App，再用它顯示的網址登入。");
+      }
       const data = await response.json().catch(() => ({ ok: false, error: "伺服器沒有回傳資料。" }));
       if (!response.ok || data.ok === false) {
         const err = new Error(data.error || "讀取失敗。");
