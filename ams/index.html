@@ -641,7 +641,7 @@
       </label>
       <button class="btn btn-primary" type="submit">登入並讀取會議</button>
       <button id="demo-btn" class="btn btn-ghost" type="button">先睇示範畫面</button>
-      <p class="login-note">請一直使用 http://achiever-ai.cloud/ams/ 。伺服器手機或電腦要保持開住同上網。密碼只會送到那部伺服器，再登入舊 AMS，不會寫入這個 HTML 檔。</p>
+      <p class="login-note">請一直使用 http://achiever-ai.cloud/ams/ 。請在 Android 手機打開 AMS Server，並保持開住同上網。不用開電腦。密碼只會送到那部伺服器手機，再登入舊 AMS，不會寫入這個 HTML 檔。</p>
     </form>
   </section>
 
@@ -1044,18 +1044,39 @@
       }
     }
 
+    function connectorSources() {
+      const sources = [];
+      if (location.hostname === "achiever-ai.cloud" || location.hostname === "www.achiever-ai.cloud") {
+        sources.push("https://raw.githubusercontent.com/vincentchan1107/CRM/main/ams/connector.json");
+      }
+      if (location.hostname.endsWith("github.io")) {
+        sources.push("https://raw.githubusercontent.com/vincentchan1107/TestSystem/main/connector.json");
+      }
+      sources.push("connector.json");
+      return sources;
+    }
+
+    async function publishedApi() {
+      for (const source of connectorSources()) {
+        try {
+          const join = source.includes("?") ? "&" : "?";
+          const response = await fetch(source + join + "ts=" + Date.now(), { cache: "no-store" });
+          const data = await response.json();
+          const published = normalizeApi(data.api);
+          if (validTunnel(published)) return published;
+        } catch (err) {}
+      }
+      return "";
+    }
+
     async function resolveApiBase() {
       if (!hostedPage()) {
         API_BASE = "";
         return API_BASE;
       }
       const candidates = [];
-      try {
-        const response = await fetch("connector.json?ts=" + Date.now(), { cache: "no-store" });
-        const data = await response.json();
-        const published = normalizeApi(data.api);
-        if (validTunnel(published)) candidates.push(published);
-      } catch (err) {}
+      const published = await publishedApi();
+      if (validTunnel(published)) candidates.push(published);
       const saved = normalizeApi(localStorage.getItem(API_STORE));
       if (validTunnel(saved)) candidates.push(saved);
       if (validTunnel(DEFAULT_TUNNEL)) candidates.push(DEFAULT_TUNNEL);
@@ -1085,7 +1106,7 @@
           body: JSON.stringify(payload || {})
         });
       } catch (err) {
-        throw new Error("未能連接 AMS 伺服器。請確認伺服器手機或電腦仍在運行，然後重新整理這個網址。");
+        throw new Error("未能連接 AMS 伺服器。請確認 Android 伺服器 App 仍在運行，然後重新整理這個網址。");
       }
       const data = await response.json().catch(() => ({ ok: false, error: "伺服器沒有回傳資料。" }));
       if (!response.ok || data.ok === false) {
@@ -1331,6 +1352,13 @@
 
     setDefaultDates();
     resolveApiBase().finally(() => restoreSession());
+    if (hostedPage()) {
+      setInterval(() => {
+        apiHealthy(API_BASE).then((ok) => {
+          if (!ok) resolveApiBase();
+        });
+      }, 8000);
+    }
   </script>
 </body>
 </html>
