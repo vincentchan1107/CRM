@@ -429,16 +429,12 @@
       line-height: 1.4;
     }
 
-    .case-link {
+    .case-id {
       display: inline-block;
       margin-top: 6px;
-      border: 0;
-      padding: 0;
-      background: transparent;
-      color: var(--blue-700);
+      color: var(--muted);
       font-size: 13px;
       font-weight: 800;
-      text-decoration: underline;
     }
 
     .sheet {
@@ -605,6 +601,15 @@
       margin-top: 8px;
       color: var(--muted);
       white-space: pre-wrap;
+    }
+
+    .comment-add {
+      margin-top: 10px;
+      border: 0;
+      background: transparent;
+      color: var(--blue-700);
+      font-weight: 800;
+      padding: 0;
     }
 
     .empty, .placeholder {
@@ -1033,12 +1038,12 @@
               <h3>${escapeHtml(item.company || "未有公司名稱")}</h3>
             </div>
             <div class="meeting-address">${address}</div>
-            ${item.id ? `<button class="case-link" type="button" data-case="${escapeHtml(item.id)}" data-company="${escapeHtml(item.company || "")}">${escapeHtml(item.id)}</button>` : ""}
+            ${item.id ? `<div class="case-id">${escapeHtml(item.id)}</div>` : ""}
             <div class="meeting-detail" ${open ? "" : "hidden"}>
               <div class="badges">
                 <span class="badge case">${escapeHtml(item.type || "Appointment")}</span>
                 <span class="badge pending">${escapeHtml(item.status || "")}</span>
-                ${item.id ? `<button class="badge case-link" type="button" data-case="${escapeHtml(item.id)}" data-company="${escapeHtml(item.company || "")}">${escapeHtml(item.id)}</button>` : ""}
+                ${item.id ? `<span class="badge case">${escapeHtml(item.id)}</span>` : ""}
               </div>
               <div class="meta">
                 <div class="contact-grid">
@@ -1052,6 +1057,7 @@
               <details class="comments">
                 <summary>Comments</summary>
                 <p>${escapeHtml(item.comments || "未有 comments。")}</p>
+                ${item.id ? `<button class="comment-add" type="button" data-sales-comment="${escapeHtml(item.id)}" data-company="${escapeHtml(item.company || "")}">輸入 Sales Comment</button>` : ""}
               </details>
             </div>
           </div>
@@ -1484,10 +1490,10 @@
     }
 
     document.getElementById("timeline").addEventListener("click", (event) => {
-      const caseButton = event.target.closest("[data-case]");
-      if (caseButton) {
+      const salesCommentButton = event.target.closest("[data-sales-comment]");
+      if (salesCommentButton) {
         event.preventDefault();
-        openCommentSheet(caseButton.dataset.case, caseButton.dataset.company || "");
+        openCommentSheet(salesCommentButton.dataset.salesComment, salesCommentButton.dataset.company || "");
         return;
       }
       if (event.target.closest("a, summary, details, button")) return;
