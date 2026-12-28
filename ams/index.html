@@ -1006,10 +1006,7 @@
       title.textContent = `${state.selectedDate}  ${weekdayLabel(state.selectedDate)}`;
       subtitle.hidden = meetings.length > 0;
       subtitle.textContent = meetings.length ? "" : "呢日未有會議安排。";
-      stats.innerHTML = `
-        <span class="stat">${meetings.length} 個會議</span>
-        <span class="stat">${meetings.filter((item) => item.status === "Pending").length} 個 Pending</span>
-      `;
+      stats.innerHTML = `<span class="stat">${meetings.length} 個會議</span>`;
 
       if (!meetings.length) {
         timeline.innerHTML = `<div class="empty">呢日沒有會議。可以喺上面揀其他日子。</div>`;
