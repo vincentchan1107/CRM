@@ -478,84 +478,6 @@
       padding: 0;
     }
 
-    .crm-sync-btn {
-      width: 100%;
-      margin-top: 8px;
-      border: 1px solid var(--blue-700);
-      background: #eef5fc;
-      color: var(--blue-700);
-      border-radius: 10px;
-      padding: 6px 8px;
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .crm-sheet-card {
-      max-height: calc(100dvh - 24px);
-      display: flex;
-      flex-direction: column;
-    }
-
-    .crm-list {
-      overflow-y: auto;
-      min-height: 0;
-      flex: 1 1 auto;
-      display: grid;
-      gap: 6px;
-      margin: 0 0 12px;
-    }
-
-    .crm-item {
-      display: grid;
-      grid-template-columns: 18px minmax(0, 1fr);
-      gap: 8px;
-      align-items: start;
-      margin: 0;
-      padding: 8px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-
-    .crm-item input {
-      width: 16px;
-      height: 16px;
-      margin: 2px 0 0;
-      padding: 0;
-    }
-
-    .crm-item b {
-      display: block;
-      overflow-wrap: anywhere;
-    }
-
-    .crm-item span {
-      display: block;
-      color: var(--muted);
-      font-size: 11px;
-      margin-top: 2px;
-    }
-
-    .crm-item em {
-      font-style: normal;
-      font-weight: 800;
-      color: var(--blue-700);
-    }
-
-    .crm-item em.create { color: var(--ok); }
-    .crm-item em.same, .crm-item em.skip { color: var(--muted); }
-
-    .crm-link {
-      display: block;
-      margin-top: 10px;
-      text-align: center;
-      color: var(--blue-700);
-      font-size: 13px;
-      font-weight: 800;
-    }
-
     .meeting-detail { margin-top: 8px; }
 
     .timebox {
@@ -810,7 +732,6 @@
             <input id="to-date" type="date">
           </label>
         </div>
-        <button id="crm-sync-btn" class="crm-sync-btn" type="button">同步會議到 CRM</button>
       </aside>
 
       <main>
@@ -851,19 +772,6 @@
       </label>
       <p id="comment-error" class="error" hidden></p>
       <button id="comment-submit" class="btn btn-primary" type="button">Submit</button>
-    </div>
-  </div>
-
-  <div id="crm-sheet" class="sheet" hidden>
-    <div class="sheet-card crm-sheet-card">
-      <button id="crm-close" class="sheet-close" type="button" style="align-self:flex-start">關閉</button>
-      <h2>同步會議到 CRM</h2>
-      <p id="crm-summary"></p>
-      <div id="crm-scope" class="sales-chips"></div>
-      <div id="crm-list" class="crm-list"></div>
-      <p id="crm-error" class="error" hidden></p>
-      <button id="crm-submit" class="btn btn-primary" type="button" disabled>確認同步</button>
-      <a id="crm-link" class="crm-link" href="http://achiever-ai.cloud/" target="_blank" rel="noopener" hidden>打開 CRM</a>
     </div>
   </div>
 
@@ -1295,6 +1203,7 @@
       if (!state.selectedDate) state.selectedDate = todayIso();
       setStatus(state.meetings.length ? "" : "已登入舊 AMS，但今日未讀到會議。可以改日期再睇。");
       render();
+      autoSyncCrm();
     }
 
     function salesCounts() {
@@ -1601,7 +1510,7 @@
       "kelly lau": "Kelly",
       "yoka lai": "Yoka"
     };
-    const crmState = { scope: "all", data: null, plan: [], unchecked: {}, busy: false, done: false };
+    const crmState = { busy: false, pending: null };
 
     async function crmApi(path, { method = "GET", body, prefer } = {}) {
       const headers = {
@@ -1712,19 +1621,7 @@
       return lines.join("\n");
     }
 
-    function crmMeetings(scope) {
-      const from = document.getElementById("from-date").value;
-      const to = document.getElementById("to-date").value;
-      const owner = crmText(state.selectedOwner);
-      return state.meetings
-        .filter((item) => isIsoDate(item.date) && item.date >= from && item.date <= to && crmText(item.company))
-        .filter((item) => scope !== "current" || !owner || crmText(item.owner) === owner)
-        .sort((a, b) => (a.date + crmTime(a.time)).localeCompare(b.date + crmTime(b.time)));
-    }
-
-    function buildCrmPlan(data, meetings) {
-      const from = document.getElementById("from-date").value;
-      const to = document.getElementById("to-date").value;
+    function buildCrmPlan(data, { from, to, meetings }) {
       const caseById = new Map(data.cases.map((row) => [row.id, row]));
       const byCompany = new Map();
       data.cases.forEach((row) => {
@@ -1912,32 +1809,40 @@
           data.cases.push(row);
           created++;
         } else {
-          const patch = { appointment_flag: true, updated_at: now };
-          const current = crmStamp(row.appointment_at);
-          const rescheduled = group.find((e) => e.log && current && crmStamp(e.log.happened_at) === current);
-          const fromAms = String(row.id).startsWith("ams-");
-          const currentIsAms = data.logs.some((log) => log.case_id === caseId && crmStamp(log.happened_at) === current);
-          let next = null;
-          if (rescheduled) next = rescheduled;
-          else if (!current) next = primary;
-          else if (current < today && primary.stamp >= today) next = primary;
-          else if ((fromAms || currentIsAms) && primary.stamp >= today && primary.stamp < current) next = primary;
-          if (next && next.stamp !== current) {
-            patch.appointment_at = next.at;
-            if (!rescheduled && next.stamp >= today) {
-              patch.meeting_done = false;
-              patch.appointment_confirmed = false;
+          const patch = {};
+          const scheduled = group.filter((e) => !e.log || crmStamp(e.log.happened_at) !== e.stamp);
+          if (scheduled.length) {
+            const target = crmPrimary(scheduled);
+            const current = crmStamp(row.appointment_at);
+            const rescheduled = scheduled.find((e) => e.log && current && crmStamp(e.log.happened_at) === current);
+            const fromAms = String(row.id).startsWith("ams-");
+            const currentIsAms = data.logs.some((log) => log.case_id === caseId && crmStamp(log.happened_at) === current);
+            let next = null;
+            if (rescheduled) next = rescheduled;
+            else if (!current) next = target;
+            else if (current < today && target.stamp >= today) next = target;
+            else if ((fromAms || currentIsAms) && target.stamp >= today && target.stamp < current) next = target;
+            if (!row.appointment_flag) patch.appointment_flag = true;
+            if (next && next.stamp !== current) {
+              patch.appointment_at = next.at;
+              if (!rescheduled && next.stamp >= today) {
+                patch.meeting_done = false;
+                patch.appointment_confirmed = false;
+              }
+              if (fromAms) patch.company_sales = next.sales;
             }
-            if (fromAms) patch.company_sales = next.sales;
+            if (["new_lead", "contacting", "unreachable"].includes(row.stage)) patch.stage = "appointment_set";
+            if (address && !crmText(row.customer_address)) {
+              patch.customer_address = address;
+              const notes = String(row.notes || "");
+              if (!/(^|\n)地址：/.test(notes)) patch.notes = notes ? `地址：${address}\n${notes}` : `地址：${address}`;
+            }
           }
-          if (["new_lead", "contacting", "unreachable"].includes(row.stage)) patch.stage = "appointment_set";
-          if (address && !crmText(row.customer_address)) {
-            patch.customer_address = address;
-            const notes = String(row.notes || "");
-            if (!/(^|\n)地址：/.test(notes)) patch.notes = notes ? `地址：${address}\n${notes}` : `地址：${address}`;
+          if (Object.keys(patch).length) {
+            patch.updated_at = now;
+            await crmApi(`crm_cases?id=eq.${encodeURIComponent(caseId)}`, { method: "PATCH", body: patch });
+            Object.assign(row, patch);
           }
-          await crmApi(`crm_cases?id=eq.${encodeURIComponent(caseId)}`, { method: "PATCH", body: patch });
-          Object.assign(row, patch);
           updated++;
         }
         for (const entry of group) {
@@ -1959,148 +1864,48 @@
       return { created, updated, meetings: entries.length };
     }
 
-    function crmSelected() {
-      return crmState.plan.filter((entry) => (entry.action === "create" || entry.action === "update") && !crmState.unchecked[entry.key]);
+    async function runCrmSync(batch) {
+      const data = await loadCrmData();
+      const entries = buildCrmPlan(data, batch).filter((entry) => entry.action === "create" || entry.action === "update");
+      if (!entries.length) return 0;
+      const result = await applyCrmPlan(data, entries);
+      return result.meetings;
     }
 
-    function renderCrmSheet() {
-      const scopeBox = document.getElementById("crm-scope");
-      const owner = crmText(state.selectedOwner);
-      const all = crmMeetings("all").length;
-      scopeBox.innerHTML = [
-        `<button class="sales-chip ${crmState.scope === "all" ? "active" : ""}" type="button" data-crm-scope="all">全部 Sales ${all}</button>`,
-        owner ? `<button class="sales-chip ${crmState.scope === "current" ? "active" : ""}" type="button" data-crm-scope="current">${escapeHtml(owner)} ${crmMeetings("current").length}</button>` : ""
-      ].join("");
-
+    async function autoSyncCrm() {
+      if (state.demo || !state.token) return;
       const from = document.getElementById("from-date").value;
       const to = document.getElementById("to-date").value;
-      const count = (action) => crmState.plan.filter((entry) => entry.action === action).length;
-      const customers = (action) => new Set(crmState.plan.filter((entry) => entry.action === action).map((entry) => entry.caseId)).size;
-      document.getElementById("crm-summary").textContent = crmState.plan.length
-        ? `${from} 至 ${to}\n新增客戶 ${customers("create")} · 更新現有客戶 ${customers("update")} · 已記錄會議 ${count("same")}`
-        : `${from} 至 ${to} 沒有可同步的會議。`;
-
-      document.getElementById("crm-list").innerHTML = crmState.plan.map((entry) => {
-        const active = entry.action === "create" || entry.action === "update";
-        const checked = active && !crmState.unchecked[entry.key];
-        return `<label class="crm-item">
-          <input type="checkbox" data-crm-key="${escapeHtml(entry.key)}" ${checked ? "checked" : ""} ${active ? "" : "disabled"}>
-          <div>
-            <b>${escapeHtml(entry.item.company)}</b>
-            <span>${escapeHtml(entry.item.date)} ${escapeHtml(entry.time)} · ${escapeHtml(entry.sales)}</span>
-            <span><em class="${entry.action}">${escapeHtml(entry.label)}</em></span>
-          </div>
-        </label>`;
-      }).join("");
-      updateCrmSubmit();
-    }
-
-    function updateCrmSubmit() {
-      const button = document.getElementById("crm-submit");
-      const total = crmSelected().length;
-      button.disabled = crmState.busy || !total;
-      button.textContent = crmState.busy ? "正在同步..." : (total ? `確認同步 ${total} 個會議` : "沒有需要同步的會議");
-    }
-
-    function refreshCrmPlan() {
-      crmState.plan = crmState.data ? buildCrmPlan(crmState.data, crmMeetings(crmState.scope)) : [];
-      renderCrmSheet();
-    }
-
-    function crmError(message) {
-      const box = document.getElementById("crm-error");
-      box.hidden = !message;
-      box.textContent = message || "";
-    }
-
-    function closeCrmSheet() {
+      const meetings = state.meetings
+        .filter((item) => isIsoDate(item.date) && item.date >= from && item.date <= to && crmText(item.company))
+        .sort((a, b) => (a.date + crmTime(a.time)).localeCompare(b.date + crmTime(b.time)));
+      if (!meetings.length) return;
+      crmState.pending = { from, to, meetings };
       if (crmState.busy) return;
-      document.getElementById("crm-sheet").hidden = true;
-    }
-
-    async function openCrmSheet() {
-      crmState.scope = "all";
-      crmState.data = null;
-      crmState.plan = [];
-      crmState.unchecked = {};
-      crmState.done = false;
-      document.getElementById("crm-sheet").hidden = false;
-      document.getElementById("crm-link").hidden = true;
-      document.getElementById("crm-scope").innerHTML = "";
-      document.getElementById("crm-list").innerHTML = "";
-      document.getElementById("crm-submit").hidden = false;
-      document.getElementById("crm-submit").disabled = true;
-      document.getElementById("crm-submit").textContent = "確認同步";
-      document.getElementById("crm-summary").textContent = "正在讀取 CRM 資料...";
-      crmError("");
-      if (!state.demo && !state.token) {
-        document.getElementById("crm-summary").textContent = "";
-        crmError("請先登入。");
-        return;
-      }
-      try {
-        crmState.data = state.demo ? { cases: [], contacts: [], logs: [] } : await loadCrmData();
-        refreshCrmPlan();
-      } catch (err) {
-        document.getElementById("crm-summary").textContent = "";
-        crmError(err.message);
-      }
-    }
-
-    async function submitCrmSync() {
-      if (crmState.busy) return;
-      crmError("");
-      if (state.demo) {
-        closeCrmSheet();
-        setStatus("示範畫面不會寫入 CRM。");
-        return;
-      }
-      const wanted = new Set(crmSelected().map((entry) => entry.key));
-      if (!wanted.size) return;
       crmState.busy = true;
-      updateCrmSubmit();
       try {
-        const data = await loadCrmData();
-        const plan = buildCrmPlan(data, crmMeetings(crmState.scope));
-        const entries = plan.filter((entry) => wanted.has(entry.key) && (entry.action === "create" || entry.action === "update"));
-        const result = await applyCrmPlan(data, entries);
-        crmState.busy = false;
-        crmState.done = true;
-        document.getElementById("crm-scope").innerHTML = "";
-        document.getElementById("crm-list").innerHTML = "";
-        document.getElementById("crm-submit").hidden = true;
-        document.getElementById("crm-summary").textContent = `已同步 ${result.meetings} 個會議到 CRM。\n新增客戶 ${result.created} · 更新現有客戶 ${result.updated}`;
-        document.getElementById("crm-link").hidden = false;
-      } catch (err) {
-        crmState.busy = false;
-        try {
-          crmState.data = await loadCrmData();
-          refreshCrmPlan();
-        } catch (reloadErr) {
-          updateCrmSubmit();
+        while (crmState.pending) {
+          const batch = crmState.pending;
+          crmState.pending = null;
+          try {
+            let count;
+            try {
+              count = await runCrmSync(batch);
+            } catch (err) {
+              if (err.status !== 409) throw err;
+              count = await runCrmSync(batch);
+            }
+            const banner = document.getElementById("status-banner");
+            if (count && state.token && banner.hidden) setStatus(`已自動同步 ${count} 個會議到 CRM。`);
+          } catch (err) {
+            console.warn("CRM sync failed", err);
+            if (state.token) setStatus("未能同步會議到 CRM，下次讀取會議時會再試。");
+          }
         }
-        crmError(err.message + " 可以再按一次同步，已記錄的會議不會重複。");
+      } finally {
+        crmState.busy = false;
       }
     }
-
-    document.getElementById("crm-sync-btn").addEventListener("click", openCrmSheet);
-    document.getElementById("crm-close").addEventListener("click", closeCrmSheet);
-    document.getElementById("crm-submit").addEventListener("click", submitCrmSync);
-    document.getElementById("crm-sheet").addEventListener("click", (event) => {
-      if (event.target.id === "crm-sheet") closeCrmSheet();
-    });
-    document.getElementById("crm-scope").addEventListener("click", (event) => {
-      const chip = event.target.closest("[data-crm-scope]");
-      if (!chip || crmState.busy) return;
-      crmState.scope = chip.dataset.crmScope;
-      refreshCrmPlan();
-    });
-    document.getElementById("crm-list").addEventListener("change", (event) => {
-      const box = event.target.closest("[data-crm-key]");
-      if (!box) return;
-      crmState.unchecked[box.dataset.crmKey] = !box.checked;
-      updateCrmSubmit();
-    });
 
     document.querySelectorAll("[data-view]").forEach((button) => {
       button.addEventListener("click", () => {
