@@ -429,6 +429,67 @@
       line-height: 1.4;
     }
 
+    .case-link {
+      display: inline-block;
+      margin-top: 6px;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--blue-700);
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: underline;
+    }
+
+    .sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: end center;
+      padding: 12px;
+      background: rgba(3, 19, 41, 0.45);
+    }
+
+    .sheet-card {
+      width: min(520px, 100%);
+      background: #fff;
+      border-radius: 18px 18px 12px 12px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .sheet-card h2 {
+      margin: 8px 0 4px;
+      font-size: 22px;
+    }
+
+    .sheet-card p {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 13px;
+      white-space: pre-wrap;
+    }
+
+    .sheet-card textarea {
+      width: 100%;
+      min-height: 120px;
+      margin: 6px 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      font: inherit;
+      resize: vertical;
+    }
+
+    .sheet-close {
+      border: 0;
+      background: transparent;
+      color: var(--navy-800);
+      font-weight: 800;
+      padding: 0;
+    }
+
     .meeting-detail { margin-top: 8px; }
 
     .timebox {
@@ -701,6 +762,21 @@
     </div>
   </section>
 
+  <div id="comment-sheet" class="sheet" hidden>
+    <div class="sheet-card">
+      <button id="comment-close" class="sheet-close" type="button">關閉</button>
+      <h2>Sales Comment</h2>
+      <p id="comment-case"></p>
+      <p id="comment-existing"></p>
+      <label>
+        Sales Comment
+        <textarea id="comment-input" placeholder="輸入 Sales Comment"></textarea>
+      </label>
+      <p id="comment-error" class="error" hidden></p>
+      <button id="comment-submit" class="btn btn-primary" type="button">Submit</button>
+    </div>
+  </div>
+
   <script>
     const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
 
@@ -766,7 +842,8 @@
       selectedOwner: "Vincent Chan",
       meetings: [],
       staff: [],
-      expandedMeetings: {}
+      expandedMeetings: {},
+      commentCase: null
     };
 
     function meetingKey(item) {
@@ -928,7 +1005,7 @@
 
       title.textContent = `${state.selectedDate}  ${weekdayLabel(state.selectedDate)}`;
       subtitle.textContent = meetings.length
-        ? "點擊會議可打開詳細資料。"
+        ? "點擊會議可打開詳細資料。點擊會議編號可輸入 Sales Comment。"
         : "呢日未有會議安排。";
       stats.innerHTML = `
         <span class="stat">${meetings.length} 個會議</span>
@@ -959,11 +1036,12 @@
               <h3>${escapeHtml(item.company || "未有公司名稱")}</h3>
             </div>
             <div class="meeting-address">${address}</div>
+            ${item.id ? `<button class="case-link" type="button" data-case="${escapeHtml(item.id)}" data-company="${escapeHtml(item.company || "")}">${escapeHtml(item.id)}</button>` : ""}
             <div class="meeting-detail" ${open ? "" : "hidden"}>
               <div class="badges">
                 <span class="badge case">${escapeHtml(item.type || "Appointment")}</span>
                 <span class="badge pending">${escapeHtml(item.status || "")}</span>
-                <span class="badge">${escapeHtml(item.id || "")}</span>
+                ${item.id ? `<button class="badge case-link" type="button" data-case="${escapeHtml(item.id)}" data-company="${escapeHtml(item.company || "")}">${escapeHtml(item.id)}</button>` : ""}
               </div>
               <div class="meta">
                 <div class="contact-grid">
@@ -1329,13 +1407,97 @@
       render();
     });
 
+    function closeCommentSheet() {
+      document.getElementById("comment-sheet").hidden = true;
+      document.getElementById("comment-error").hidden = true;
+      document.getElementById("comment-input").value = "";
+      state.commentCase = null;
+    }
+
+    async function openCommentSheet(caseId, company) {
+      const meeting = state.meetings.find((item) => item.id === caseId && (!company || item.company === company))
+        || state.meetings.find((item) => item.id === caseId);
+      state.commentCase = { id: caseId, company: company || (meeting && meeting.company) || "" };
+      document.getElementById("comment-sheet").hidden = false;
+      document.getElementById("comment-case").textContent = [caseId, state.commentCase.company].filter(Boolean).join(" · ");
+      document.getElementById("comment-existing").textContent = (meeting && meeting.comments) || "未有 comments。";
+      document.getElementById("comment-input").value = "";
+      document.getElementById("comment-error").hidden = true;
+      if (state.demo || !state.token) return;
+      try {
+        const data = await api("/api/sales-comment", {
+          token: state.token,
+          id: state.commentCase.id,
+          company: state.commentCase.company
+        });
+        if (data.comment) {
+          document.getElementById("comment-existing").textContent = data.comment;
+          if (meeting) meeting.comments = data.comment;
+        }
+      } catch (err) {
+        document.getElementById("comment-error").hidden = false;
+        document.getElementById("comment-error").textContent = err.message;
+      }
+    }
+
+    async function submitSalesComment() {
+      const errorBox = document.getElementById("comment-error");
+      const comment = document.getElementById("comment-input").value.trim();
+      errorBox.hidden = true;
+      if (!state.commentCase) return;
+      if (!comment) {
+        errorBox.hidden = false;
+        errorBox.textContent = "請輸入 Sales Comment。";
+        return;
+      }
+      if (state.demo || !state.token) {
+        errorBox.hidden = false;
+        errorBox.textContent = "示範畫面不能儲存到舊 AMS。請先登入。";
+        return;
+      }
+      const button = document.getElementById("comment-submit");
+      button.disabled = true;
+      button.textContent = "正在儲存...";
+      try {
+        const data = await api("/api/sales-comment/save", {
+          token: state.token,
+          id: state.commentCase.id,
+          company: state.commentCase.company,
+          comment
+        });
+        const meeting = state.meetings.find((item) => item.id === state.commentCase.id);
+        if (meeting) meeting.comments = data.comment || comment;
+        closeCommentSheet();
+        render();
+        setStatus("Sales Comment 已儲存。");
+      } catch (err) {
+        errorBox.hidden = false;
+        errorBox.textContent = err.message;
+      } finally {
+        button.disabled = false;
+        button.textContent = "Submit";
+      }
+    }
+
     document.getElementById("timeline").addEventListener("click", (event) => {
+      const caseButton = event.target.closest("[data-case]");
+      if (caseButton) {
+        event.preventDefault();
+        openCommentSheet(caseButton.dataset.case, caseButton.dataset.company || "");
+        return;
+      }
       if (event.target.closest("a, summary, details, button")) return;
       const card = event.target.closest("[data-meeting]");
       if (!card) return;
       const key = card.dataset.meeting;
       state.expandedMeetings[key] = !state.expandedMeetings[key];
       render();
+    });
+
+    document.getElementById("comment-close").addEventListener("click", closeCommentSheet);
+    document.getElementById("comment-submit").addEventListener("click", submitSalesComment);
+    document.getElementById("comment-sheet").addEventListener("click", (event) => {
+      if (event.target.id === "comment-sheet") closeCommentSheet();
     });
 
     document.querySelectorAll("[data-view]").forEach((button) => {
