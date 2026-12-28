@@ -5352,7 +5352,7 @@
       }));
       const { data: existing } = await db.from("crm_sales_teams").select("leader_name");
       const keep = new Set(rows.map((r) => r.leader));
-      const toDelete = (existing || []).map((r) => r.leader_name).filter((n) => !keep.has(n));
+      const toDelete = (existing || []).map((r) => r.leader_name).filter((n) => !keep.has(n) && n !== "__ams_connector__");
       if (toDelete.length) {
         const { error: delErr } = await db.from("crm_sales_teams").delete().in("leader_name", toDelete);
         if (delErr) return { ok: false, error: delErr.message, rows };
