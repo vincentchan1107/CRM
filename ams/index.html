@@ -607,15 +607,6 @@
       white-space: pre-wrap;
     }
 
-    .comment-edit {
-      margin-top: 8px;
-      border: 0;
-      background: transparent;
-      color: var(--blue-700);
-      font-weight: 800;
-      padding: 0;
-    }
-
     .empty, .placeholder {
       padding: 36px 20px;
       text-align: center;
@@ -775,15 +766,15 @@
   <div id="comment-sheet" class="sheet" hidden>
     <div class="sheet-card">
       <button id="comment-close" class="sheet-close" type="button">關閉</button>
-      <h2>Comments</h2>
+      <h2>Sales Comment</h2>
       <p id="comment-case"></p>
       <p id="comment-existing" hidden></p>
       <label>
-        Comments
-        <textarea id="comment-input" placeholder="輸入或更改 Comments"></textarea>
+        Sales Comment
+        <textarea id="comment-input" placeholder="輸入 Sales Comment"></textarea>
       </label>
       <p id="comment-error" class="error" hidden></p>
-      <button id="comment-submit" class="btn btn-primary" type="button">儲存</button>
+      <button id="comment-submit" class="btn btn-primary" type="button">Submit</button>
     </div>
   </div>
 
@@ -1061,7 +1052,6 @@
               <details class="comments">
                 <summary>Comments</summary>
                 <p>${escapeHtml(item.comments || "未有 comments。")}</p>
-                ${item.id ? `<button class="comment-edit" type="button" data-edit-comment="${escapeHtml(item.id)}" data-company="${escapeHtml(item.company || "")}">更改 Comments</button>` : ""}
               </details>
             </div>
           </div>
@@ -1428,8 +1418,10 @@
       document.getElementById("comment-sheet").hidden = false;
       document.getElementById("comment-case").textContent = [caseId, state.commentCase.company].filter(Boolean).join(" · ");
       const current = (meeting && meeting.comments) || "";
-      document.getElementById("comment-existing").textContent = current;
-      document.getElementById("comment-input").value = current;
+      const existing = document.getElementById("comment-existing");
+      existing.hidden = !current;
+      existing.textContent = current ? `現有 Comments：${current}` : "";
+      document.getElementById("comment-input").value = "";
       document.getElementById("comment-error").hidden = true;
       if (state.demo || !state.token) return;
       try {
@@ -1438,9 +1430,11 @@
           id: state.commentCase.id,
           company: state.commentCase.company
         });
-        const next = data.draft || data.comment || current;
-        document.getElementById("comment-input").value = next;
-        if (data.comment && meeting) meeting.comments = data.comment;
+        document.getElementById("comment-input").value = data.draft || "";
+        if (data.comment) {
+          existing.hidden = false;
+          existing.textContent = `現有 Sales Comment：${data.comment}`;
+        }
       } catch (err) {
         document.getElementById("comment-error").hidden = false;
         document.getElementById("comment-error").textContent = err.message;
@@ -1454,14 +1448,12 @@
       if (!state.commentCase) return;
       if (!comment) {
         errorBox.hidden = false;
-        errorBox.textContent = "請輸入 Comments。";
+        errorBox.textContent = "請輸入 Sales Comment。";
         return;
       }
       if (state.demo) {
-        const meeting = state.meetings.find((item) => item.id === state.commentCase.id);
-        if (meeting) meeting.comments = comment;
         closeCommentSheet();
-        render();
+        setStatus("示範畫面不會寫入舊 AMS。");
         return;
       }
       if (!state.token) {
@@ -1471,25 +1463,23 @@
       }
       const button = document.getElementById("comment-submit");
       button.disabled = true;
-      button.textContent = "正在儲存...";
+      button.textContent = "正在提交...";
       try {
-        const data = await api("/api/sales-comment/save", {
+        await api("/api/sales-comment/save", {
           token: state.token,
           id: state.commentCase.id,
           company: state.commentCase.company,
           comment
         });
-        const meeting = state.meetings.find((item) => item.id === state.commentCase.id);
-        if (meeting) meeting.comments = data.comment || comment;
         closeCommentSheet();
-        render();
-        setStatus("Comments 已儲存。");
+        await refreshLive();
+        setStatus("Sales Comment 已提交。會議列表上的 Comments 仍以舊 AMS 顯示為準。");
       } catch (err) {
         errorBox.hidden = false;
         errorBox.textContent = err.message;
       } finally {
         button.disabled = false;
-        button.textContent = "儲存";
+        button.textContent = "Submit";
       }
     }
 
@@ -1498,12 +1488,6 @@
       if (caseButton) {
         event.preventDefault();
         openCommentSheet(caseButton.dataset.case, caseButton.dataset.company || "");
-        return;
-      }
-      const editButton = event.target.closest("[data-edit-comment]");
-      if (editButton) {
-        event.preventDefault();
-        openCommentSheet(editButton.dataset.editComment, editButton.dataset.company || "");
         return;
       }
       if (event.target.closest("a, summary, details, button")) return;
