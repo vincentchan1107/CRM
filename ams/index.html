@@ -429,14 +429,6 @@
       line-height: 1.4;
     }
 
-    .case-id {
-      display: inline-block;
-      margin-top: 6px;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 800;
-    }
-
     .sheet {
       position: fixed;
       inset: 0;
@@ -1038,12 +1030,10 @@
               <h3>${escapeHtml(item.company || "未有公司名稱")}</h3>
             </div>
             <div class="meeting-address">${address}</div>
-            ${item.id ? `<div class="case-id">${escapeHtml(item.id)}</div>` : ""}
             <div class="meeting-detail" ${open ? "" : "hidden"}>
               <div class="badges">
                 <span class="badge case">${escapeHtml(item.type || "Appointment")}</span>
                 <span class="badge pending">${escapeHtml(item.status || "")}</span>
-                ${item.id ? `<span class="badge case">${escapeHtml(item.id)}</span>` : ""}
               </div>
               <div class="meta">
                 <div class="contact-grid">
@@ -1422,7 +1412,7 @@
         || state.meetings.find((item) => item.id === caseId);
       state.commentCase = { id: caseId, company: company || (meeting && meeting.company) || "" };
       document.getElementById("comment-sheet").hidden = false;
-      document.getElementById("comment-case").textContent = [caseId, state.commentCase.company].filter(Boolean).join(" · ");
+      document.getElementById("comment-case").textContent = state.commentCase.company || "";
       const current = (meeting && meeting.comments) || "";
       const existing = document.getElementById("comment-existing");
       existing.hidden = !current;
