@@ -1426,10 +1426,10 @@
           id: state.commentCase.id,
           company: state.commentCase.company
         });
-        document.getElementById("comment-input").value = data.draft || "";
+        document.getElementById("comment-input").value = "";
         if (data.comment) {
           existing.hidden = false;
-          existing.textContent = `現有 Sales Comment：${data.comment}`;
+          existing.textContent = `現有 Comments：${data.comment}`;
         }
       } catch (err) {
         document.getElementById("comment-error").hidden = false;
