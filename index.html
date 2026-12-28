@@ -7471,6 +7471,12 @@
         casesLoading = false;
         return;
       }
+      // 保留資料庫內已有的銷售員（例如由 AMS 同步的同事），避免被當成未指派
+      (data || []).forEach((r) => {
+        if (!String(r.id || "").startsWith("ams-")) return;
+        const name = normalizeSalesNameInput(r.company_sales);
+        if (name && !normalizeCompanySales(name)) COMPANY_SALES.push(name);
+      });
       cases = (data || []).map(fromRow);
       const loads = [
         db.from("crm_contacts").select("*").order("name"),
@@ -7488,6 +7494,11 @@
       logsByCase = {};
       (logs || []).forEach((l) => {
         (logsByCase[l.case_id] ||= []).push(l);
+        if (String(l.id || "").startsWith("ams-log-")) {
+          const m = String(l.content || "").match(/\| Sales: ([^|\n]+)/);
+          const name = m ? normalizeSalesNameInput(m[1]) : "";
+          if (name && !normalizeCompanySales(name)) COMPANY_SALES.push(name);
+        }
       });
       cardsByCase = {};
       (cards || []).forEach((card) => {
@@ -13936,9 +13947,37 @@
       for (const c of scopedCases(cases)) {
         if (c.stage === "closed" && isDq(c)) continue;
         const sales = normalizeCompanySales(c.companySales) || "未指派";
-        if (agendaSalesFilter !== "all" && sales !== agendaSalesFilter) continue;
+        const amsLogs = (logsByCase[c.id] || []).filter((l) => String(l.id || "").startsWith("ams-log-") && l.happened_at);
+        const amsSales = (l) => {
+          const m = String(l.content || "").match(/\| Sales: ([^|\n]+)/);
+          return (m && normalizeCompanySales(m[1])) || sales;
+        };
+        const primaryAt = c.appointmentAt ? new Date(c.appointmentAt).getTime() : 0;
+        const primaryAms = amsLogs.find((l) => new Date(l.happened_at).getTime() === primaryAt);
+        for (const l of amsLogs) {
+          const d = new Date(l.happened_at);
+          if (Number.isNaN(d.getTime()) || d.getTime() === primaryAt || !dateInAgendaRange(d, range)) continue;
+          const meetSales = amsSales(l);
+          if (agendaSalesFilter !== "all" && meetSales !== agendaSalesFilter) continue;
+          items.push({
+            sortKey: d.toISOString() + "|0|" + meetSales,
+            date: d,
+            dateText: formatLocalDate(d),
+            timeText: d.toLocaleTimeString("zh-HK", { hour: "2-digit", minute: "2-digit" }),
+            kind: "meeting",
+            kindLabel: "會議（AMS）",
+            overdue: false,
+            isTodayMeet: d >= todayStart && d <= todayEnd,
+            sales: meetSales,
+            case: c,
+            extraMeet: true,
+            note: "AMS 會議",
+          });
+        }
+        const meetSales = primaryAms ? amsSales(primaryAms) : sales;
+        const salesHit = agendaSalesFilter === "all" || sales === agendaSalesFilter;
 
-        if (c.nextFollowUpAt && dateInAgendaRange(c.nextFollowUpAt, range)) {
+        if (salesHit && c.nextFollowUpAt && dateInAgendaRange(c.nextFollowUpAt, range)) {
           const d = parseLocalDate(c.nextFollowUpAt);
           items.push({
             sortKey: formatLocalDate(d) + "T00:00|1|" + sales,
@@ -13955,12 +13994,12 @@
           });
         }
 
-        if (c.appointmentAt && dateInAgendaRange(c.appointmentAt, range)) {
+        if ((agendaSalesFilter === "all" || meetSales === agendaSalesFilter) && c.appointmentAt && dateInAgendaRange(c.appointmentAt, range)) {
           const d = new Date(c.appointmentAt);
           if (!Number.isNaN(d.getTime())) {
             const isTodayMeet = d >= todayStart && d <= todayEnd && !c.meetingDone;
             items.push({
-              sortKey: d.toISOString() + "|0|" + sales,
+              sortKey: d.toISOString() + "|0|" + meetSales,
               date: d,
               dateText: formatLocalDate(d),
               timeText: d.toLocaleTimeString("zh-HK", { hour: "2-digit", minute: "2-digit" }),
@@ -13968,7 +14007,7 @@
               kindLabel: c.meetingDone ? "會議（已完成）" : (c.appointmentConfirmed ? "會議（已確認）" : "會議（待確認）"),
               overdue: false,
               isTodayMeet,
-              sales,
+              sales: meetSales,
               case: c,
               note: c.meetingNotes ? String(c.meetingNotes).slice(0, 60) : (c.appointmentConfirmed ? "已確認會面" : "約見"),
             });
@@ -14344,14 +14383,16 @@
         const c = it.case;
         const s = stageMeta(c.stage);
         const statusLabel = it.kind === "meeting"
-          ? (c.meetingDone ? "已完成" : (c.appointmentConfirmed ? "已確認" : "待確認"))
+          ? (it.extraMeet ? "AMS 會議" : (c.meetingDone ? "已完成" : (c.appointmentConfirmed ? "已確認" : "待確認")))
           : (it.overdue ? "逾期跟進" : "待跟進");
         const kindClass = it.kind === "meeting" ? "tag-ok" : (it.overdue ? "tag-overdue" : "tag-ok");
         const trClass = it.overdue ? "agenda-overdue" : (it.isTodayMeet ? "agenda-today-meet" : "");
         const pot = normalizePotential(c.potential);
         const canComplete = it.kind === "meeting" && !c.meetingDone;
         let actions = "";
-        if (it.kind === "meeting") {
+        if (it.extraMeet) {
+          actions = `<button type="button" class="btn btn-ghost btn-sm" data-open-meet="${escapeAttr(c.id)}">查看</button>`;
+        } else if (it.kind === "meeting") {
           actions = canComplete
             ? `<button type="button" class="btn btn-teal btn-sm" data-complete-meet="${escapeAttr(c.id)}">完成會面</button>`
             : `<span class="muted" style="font-size:.72rem;font-weight:700">已完成</span>`;
@@ -14402,6 +14443,12 @@
         tr.ondblclick = (e) => {
           if (e.target.closest("button, a, input, select, textarea, label")) return;
           openDrawer(tr.dataset.caseId);
+        };
+      });
+      document.querySelectorAll("#agendaMeetBody [data-open-meet]").forEach((b) => {
+        b.onclick = (e) => {
+          e.stopPropagation();
+          openDrawer(b.dataset.openMeet);
         };
       });
       document.querySelectorAll("#agendaMeetBody [data-complete-meet]").forEach((b) => {

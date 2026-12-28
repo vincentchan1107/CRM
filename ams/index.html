@@ -478,6 +478,84 @@
       padding: 0;
     }
 
+    .crm-sync-btn {
+      width: 100%;
+      margin-top: 8px;
+      border: 1px solid var(--blue-700);
+      background: #eef5fc;
+      color: var(--blue-700);
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .crm-sheet-card {
+      max-height: calc(100dvh - 24px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .crm-list {
+      overflow-y: auto;
+      min-height: 0;
+      flex: 1 1 auto;
+      display: grid;
+      gap: 6px;
+      margin: 0 0 12px;
+    }
+
+    .crm-item {
+      display: grid;
+      grid-template-columns: 18px minmax(0, 1fr);
+      gap: 8px;
+      align-items: start;
+      margin: 0;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .crm-item input {
+      width: 16px;
+      height: 16px;
+      margin: 2px 0 0;
+      padding: 0;
+    }
+
+    .crm-item b {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+
+    .crm-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 2px;
+    }
+
+    .crm-item em {
+      font-style: normal;
+      font-weight: 800;
+      color: var(--blue-700);
+    }
+
+    .crm-item em.create { color: var(--ok); }
+    .crm-item em.same, .crm-item em.skip { color: var(--muted); }
+
+    .crm-link {
+      display: block;
+      margin-top: 10px;
+      text-align: center;
+      color: var(--blue-700);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
     .meeting-detail { margin-top: 8px; }
 
     .timebox {
@@ -732,6 +810,7 @@
             <input id="to-date" type="date">
           </label>
         </div>
+        <button id="crm-sync-btn" class="crm-sync-btn" type="button">同步會議到 CRM</button>
       </aside>
 
       <main>
@@ -772,6 +851,19 @@
       </label>
       <p id="comment-error" class="error" hidden></p>
       <button id="comment-submit" class="btn btn-primary" type="button">Submit</button>
+    </div>
+  </div>
+
+  <div id="crm-sheet" class="sheet" hidden>
+    <div class="sheet-card crm-sheet-card">
+      <button id="crm-close" class="sheet-close" type="button" style="align-self:flex-start">關閉</button>
+      <h2>同步會議到 CRM</h2>
+      <p id="crm-summary"></p>
+      <div id="crm-scope" class="sales-chips"></div>
+      <div id="crm-list" class="crm-list"></div>
+      <p id="crm-error" class="error" hidden></p>
+      <button id="crm-submit" class="btn btn-primary" type="button" disabled>確認同步</button>
+      <a id="crm-link" class="crm-link" href="http://achiever-ai.cloud/" target="_blank" rel="noopener" hidden>打開 CRM</a>
     </div>
   </div>
 
@@ -1498,6 +1590,516 @@
     document.getElementById("comment-submit").addEventListener("click", submitSalesComment);
     document.getElementById("comment-sheet").addEventListener("click", (event) => {
       if (event.target.id === "comment-sheet") closeCommentSheet();
+    });
+
+    const CRM_URL = "https://xdjzkcqhwamfajsjyclq.supabase.co";
+    const CRM_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhkanprY3Fod2FtZmFqc2p5Y2xxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyMTMzNjksImV4cCI6MjA5Mjc4OTM2OX0.-jQ0kcFD5CYWejJsg54BWogvr_upKwKWeDSaungnAo8";
+    const CRM_SALES = {
+      "vincent chan": "Vincent",
+      "timothy chan": "Tim",
+      "andrew choi": "Andrew",
+      "kelly lau": "Kelly",
+      "yoka lai": "Yoka"
+    };
+    const crmState = { scope: "all", data: null, plan: [], unchecked: {}, busy: false, done: false };
+
+    async function crmApi(path, { method = "GET", body, prefer } = {}) {
+      const headers = {
+        apikey: CRM_KEY,
+        Authorization: "Bearer " + CRM_KEY,
+        "Content-Type": "application/json"
+      };
+      if (prefer) headers.Prefer = prefer;
+      let response;
+      try {
+        response = await fetch(CRM_URL + "/rest/v1/" + path, {
+          method,
+          headers,
+          cache: "no-store",
+          body: body === undefined ? undefined : JSON.stringify(body)
+        });
+      } catch (err) {
+        throw new Error("未能連接 CRM 資料庫，請檢查網絡。");
+      }
+      const text = await response.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch (err) {}
+      if (!response.ok) {
+        const err = new Error("CRM 資料庫錯誤：" + ((data && data.message) || response.status));
+        err.status = response.status;
+        throw err;
+      }
+      return data;
+    }
+
+    async function crmAll(table, query) {
+      const rows = [];
+      for (let offset = 0; ; offset += 1000) {
+        const page = await crmApi(`${table}?${query}&limit=1000&offset=${offset}`);
+        rows.push(...(page || []));
+        if (!page || page.length < 1000) return rows;
+      }
+    }
+
+    async function loadCrmData() {
+      const [cases, contacts, logs] = await Promise.all([
+        crmAll("crm_cases", "select=*&order=id"),
+        crmAll("crm_contacts", "select=*&order=id"),
+        crmAll("crm_activity_logs", "select=*&id=like.ams-log-*&order=id")
+      ]);
+      return { cases, contacts, logs };
+    }
+
+    function crmText(value) {
+      return String(value || "").trim();
+    }
+
+    function crmSalesName(owner) {
+      const name = crmText(owner).replace(/\s+/g, " ");
+      if (!name) return "Vincent";
+      return CRM_SALES[name.toLowerCase()] || name.split(" ")[0];
+    }
+
+    function crmCompanyKey(name) {
+      return crmText(name).toLowerCase()
+        .replace(/&/g, " and ")
+        .replace(/['’.]/g, "")
+        .replace(/[^\p{L}\p{N}]+/gu, " ")
+        .replace(/\blimited\b/g, "ltd")
+        .replace(/\bcompany\b/g, "co")
+        .replace(/\bcorporation\b/g, "corp")
+        .replace(/\binternational\b/g, "intl")
+        .replace(/\s+/g, "");
+    }
+
+    function crmPersonKey(name) {
+      return crmText(name).toLowerCase()
+        .replace(/^(mr|mrs|ms|miss|dr)\.?\s+/, "")
+        .replace(/[^\p{L}\p{N}]+/gu, "");
+    }
+
+    function crmDigits(value) {
+      return crmText(value).replace(/\D/g, "");
+    }
+
+    function crmTime(value) {
+      const match = /^(\d{1,2}):(\d{2})/.exec(crmText(value));
+      return match ? `${match[1].padStart(2, "0")}:${match[2]}` : "00:00";
+    }
+
+    function crmStamp(value) {
+      const time = value ? new Date(value).getTime() : NaN;
+      return Number.isNaN(time) ? 0 : time;
+    }
+
+    function crmLocalDate(value) {
+      const time = crmStamp(value);
+      return time ? new Date(time + 8 * 3600000).toISOString().slice(0, 10) : "";
+    }
+
+    function crmIsClosed(row) {
+      return row.stage === "closed" || row.lead_status === "DQ";
+    }
+
+    function crmLogContent(item, time, sales) {
+      const lines = [`[AMS] ${item.date} ${time} | Sales: ${sales}`];
+      const status = [crmText(item.type), crmText(item.status)].filter(Boolean).join(" / ");
+      if (status) lines[0] += ` | ${status}`;
+      if (crmText(item.address)) lines.push(`地址：${crmText(item.address)}`);
+      const contact = [item.contact, item.tel || item.phone, item.mobile, item.email].map(crmText).filter(Boolean);
+      if (contact.length) lines.push(`聯絡人：${[...new Set(contact)].join(" · ")}`);
+      if (crmText(item.comments)) lines.push(`Comments：${crmText(item.comments)}`);
+      return lines.join("\n");
+    }
+
+    function crmMeetings(scope) {
+      const from = document.getElementById("from-date").value;
+      const to = document.getElementById("to-date").value;
+      const owner = crmText(state.selectedOwner);
+      return state.meetings
+        .filter((item) => isIsoDate(item.date) && item.date >= from && item.date <= to && crmText(item.company))
+        .filter((item) => scope !== "current" || !owner || crmText(item.owner) === owner)
+        .sort((a, b) => (a.date + crmTime(a.time)).localeCompare(b.date + crmTime(b.time)));
+    }
+
+    function buildCrmPlan(data, meetings) {
+      const from = document.getElementById("from-date").value;
+      const to = document.getElementById("to-date").value;
+      const caseById = new Map(data.cases.map((row) => [row.id, row]));
+      const byCompany = new Map();
+      data.cases.forEach((row) => {
+        String(row.customer_name || "").split(/\r?\n/).forEach((line) => {
+          const key = crmCompanyKey(line);
+          if (!key) return;
+          if (!byCompany.has(key)) byCompany.set(key, []);
+          if (!byCompany.get(key).includes(row)) byCompany.get(key).push(row);
+        });
+      });
+
+      const entries = meetings.map((item) => {
+        const time = crmTime(item.time);
+        const sales = crmSalesName(item.owner);
+        const amsId = (crmText(item.id) || crmCompanyKey(item.company)).replace(/[^A-Za-z0-9]/g, "");
+        const at = `${item.date}T${time}:00+08:00`;
+        return { key: meetingKey(item), item, time, sales, amsId, at, stamp: crmStamp(at), content: crmLogContent(item, time, sales) };
+      });
+
+      const usedLogs = new Set();
+      const logsFor = (amsId) => data.logs.filter((log) => log.id.startsWith(`ams-log-${amsId}-`) && caseById.has(log.case_id));
+      entries.forEach((entry) => {
+        const exact = logsFor(entry.amsId).find((log) => !usedLogs.has(log.id) && crmStamp(log.happened_at) === entry.stamp);
+        if (exact) {
+          entry.log = exact;
+          usedLogs.add(exact.id);
+        }
+      });
+      entries.forEach((entry) => {
+        if (entry.log) return;
+        const moved = logsFor(entry.amsId).find((log) => {
+          if (usedLogs.has(log.id)) return false;
+          const day = crmLocalDate(log.happened_at);
+          return day >= from && day <= to;
+        });
+        if (moved) {
+          entry.log = moved;
+          usedLogs.add(moved.id);
+        }
+      });
+
+      const newCases = new Map();
+      entries.forEach((entry) => {
+        const companyKey = crmCompanyKey(entry.item.company);
+        const linked = entry.log || logsFor(entry.amsId)[0];
+        let row = linked ? caseById.get(linked.case_id) : caseById.get(`ams-${entry.amsId}`);
+        if (!row) {
+          const matches = (byCompany.get(companyKey) || []).filter((c) => !crmIsClosed(c));
+          matches.sort((a, b) => (b.company_sales === entry.sales) - (a.company_sales === entry.sales)
+            || crmStamp(b.updated_at) - crmStamp(a.updated_at));
+          row = matches[0];
+        }
+        if (row) {
+          entry.caseId = row.id;
+          entry.row = row;
+        } else {
+          if (!newCases.has(companyKey)) newCases.set(companyKey, `ams-${entry.amsId}`);
+          entry.caseId = newCases.get(companyKey);
+          entry.row = null;
+        }
+
+        let logId = entry.log ? entry.log.id : `ams-log-${entry.amsId}-${entry.item.date.replace(/-/g, "")}${entry.time.replace(":", "")}`;
+        if (!entry.log) {
+          const taken = (id) => data.logs.some((log) => log.id === id) || usedLogs.has(id);
+          const base = logId;
+          for (let n = 2; taken(logId); n++) logId = `${base}-${n}`;
+          usedLogs.add(logId);
+        }
+        entry.logId = logId;
+
+        if (/cancel/i.test(`${entry.item.status || ""} ${entry.item.type || ""}`)) {
+          entry.action = "skip";
+          entry.label = "已取消，略過";
+        } else if (entry.log && crmStamp(entry.log.happened_at) === entry.stamp && entry.log.content === entry.content) {
+          entry.action = "same";
+          entry.label = "已記錄";
+        } else if (!entry.row) {
+          entry.action = "create";
+          entry.label = entry.caseId === `ams-${entry.amsId}` && !entries.some((e) => e !== entry && e.caseId === entry.caseId && e.action === "create")
+            ? "新增客戶" : "加入同一新客戶";
+        } else {
+          entry.action = "update";
+          const name = String(entry.row.customer_name || "").split(/\r?\n/)[0];
+          entry.label = entry.log ? "更新已記錄會議" : `加入現有客戶 ${name}`;
+        }
+      });
+      return entries;
+    }
+
+    function crmContactFor(data, caseId, item) {
+      const name = crmPersonKey(item.contact);
+      const phones = [item.tel || item.phone, item.mobile].map(crmDigits).filter((p) => p.length >= 6);
+      const email = crmText(item.email).toLowerCase();
+      return data.contacts.find((c) => {
+        if (c.case_id !== caseId) return false;
+        if (name && crmPersonKey(c.name) === name) return true;
+        if (email && crmText(c.email).toLowerCase() === email) return true;
+        const theirs = [c.tel, c.mobile].map(crmDigits);
+        return !name && phones.some((p) => theirs.includes(p));
+      });
+    }
+
+    async function syncCrmContact(data, entry) {
+      const item = entry.item;
+      const values = {
+        tel: crmText(item.tel || item.phone),
+        mobile: crmText(item.mobile),
+        email: crmText(item.email)
+      };
+      const name = crmText(item.contact);
+      if (!name && !values.tel && !values.mobile && !values.email) return null;
+      const existing = crmContactFor(data, entry.caseId, item);
+      if (existing) {
+        const patch = {};
+        Object.keys(values).forEach((field) => {
+          if (values[field] && !crmText(existing[field])) patch[field] = values[field];
+        });
+        if (Object.keys(patch).length) {
+          await crmApi(`crm_contacts?id=eq.${encodeURIComponent(existing.id)}`, { method: "PATCH", body: patch });
+          Object.assign(existing, patch);
+        }
+        return existing.id;
+      }
+      let id = `ams-ct-${entry.amsId}`;
+      for (let n = 2; data.contacts.some((c) => c.id === id); n++) id = `ams-ct-${entry.amsId}-${n}`;
+      const row = { id, case_id: entry.caseId, name: name || crmText(item.company), title: "", fax: "", ...values };
+      await crmApi("crm_contacts", { method: "POST", body: row });
+      data.contacts.push(row);
+      return id;
+    }
+
+    function crmPrimary(entries) {
+      const today = crmStamp(`${todayIso()}T00:00:00+08:00`);
+      const sorted = entries.slice().sort((a, b) => a.stamp - b.stamp);
+      return sorted.find((entry) => entry.stamp >= today) || sorted[sorted.length - 1];
+    }
+
+    async function applyCrmPlan(data, entries) {
+      const groups = new Map();
+      entries.forEach((entry) => {
+        if (!groups.has(entry.caseId)) groups.set(entry.caseId, []);
+        groups.get(entry.caseId).push(entry);
+      });
+      const today = crmStamp(`${todayIso()}T00:00:00+08:00`);
+      let created = 0;
+      let updated = 0;
+      for (const [caseId, group] of groups) {
+        const primary = crmPrimary(group);
+        const item = primary.item;
+        const address = crmText(item.address) || crmText((group.find((e) => crmText(e.item.address)) || primary).item.address);
+        const now = new Date().toISOString();
+        let row = primary.row;
+        if (!row) {
+          const notes = [];
+          if (address) notes.push(`地址：${address}`);
+          if (crmText(item.comments)) notes.push(crmText(item.comments));
+          row = {
+            id: caseId,
+            customer_name: crmText(item.company),
+            partner: "Achiever",
+            systems: [],
+            requirements: "",
+            quantity: "",
+            budget: 0,
+            amount: 0,
+            success_rate: 40,
+            target_closing_date: null,
+            stage: "appointment_set",
+            close_reason: null,
+            notes: notes.join("\n"),
+            customer_address: address,
+            company_sales: primary.sales,
+            appointment_flag: true,
+            appointment_at: primary.at,
+            appointment_confirmed: false,
+            meeting_done: false,
+            meeting_notes: "",
+            follow_up_opportunity: false,
+            lead_status: "",
+            source_event: "AMS",
+            created_at: now,
+            updated_at: now
+          };
+          await crmApi("crm_cases", { method: "POST", body: row });
+          data.cases.push(row);
+          created++;
+        } else {
+          const patch = { appointment_flag: true, updated_at: now };
+          const current = crmStamp(row.appointment_at);
+          const rescheduled = group.find((e) => e.log && current && crmStamp(e.log.happened_at) === current);
+          const fromAms = String(row.id).startsWith("ams-");
+          const currentIsAms = data.logs.some((log) => log.case_id === caseId && crmStamp(log.happened_at) === current);
+          let next = null;
+          if (rescheduled) next = rescheduled;
+          else if (!current) next = primary;
+          else if (current < today && primary.stamp >= today) next = primary;
+          else if ((fromAms || currentIsAms) && primary.stamp >= today && primary.stamp < current) next = primary;
+          if (next && next.stamp !== current) {
+            patch.appointment_at = next.at;
+            if (!rescheduled && next.stamp >= today) {
+              patch.meeting_done = false;
+              patch.appointment_confirmed = false;
+            }
+            if (fromAms) patch.company_sales = next.sales;
+          }
+          if (["new_lead", "contacting", "unreachable"].includes(row.stage)) patch.stage = "appointment_set";
+          if (address && !crmText(row.customer_address)) {
+            patch.customer_address = address;
+            const notes = String(row.notes || "");
+            if (!/(^|\n)地址：/.test(notes)) patch.notes = notes ? `地址：${address}\n${notes}` : `地址：${address}`;
+          }
+          await crmApi(`crm_cases?id=eq.${encodeURIComponent(caseId)}`, { method: "PATCH", body: patch });
+          Object.assign(row, patch);
+          updated++;
+        }
+        for (const entry of group) {
+          const contactId = await syncCrmContact(data, entry);
+          await crmApi("crm_activity_logs?on_conflict=id", {
+            method: "POST",
+            prefer: "resolution=merge-duplicates",
+            body: {
+              id: entry.logId,
+              case_id: caseId,
+              contact_id: contactId,
+              log_type: "appointment",
+              content: entry.content,
+              happened_at: entry.at
+            }
+          });
+        }
+      }
+      return { created, updated, meetings: entries.length };
+    }
+
+    function crmSelected() {
+      return crmState.plan.filter((entry) => (entry.action === "create" || entry.action === "update") && !crmState.unchecked[entry.key]);
+    }
+
+    function renderCrmSheet() {
+      const scopeBox = document.getElementById("crm-scope");
+      const owner = crmText(state.selectedOwner);
+      const all = crmMeetings("all").length;
+      scopeBox.innerHTML = [
+        `<button class="sales-chip ${crmState.scope === "all" ? "active" : ""}" type="button" data-crm-scope="all">全部 Sales ${all}</button>`,
+        owner ? `<button class="sales-chip ${crmState.scope === "current" ? "active" : ""}" type="button" data-crm-scope="current">${escapeHtml(owner)} ${crmMeetings("current").length}</button>` : ""
+      ].join("");
+
+      const from = document.getElementById("from-date").value;
+      const to = document.getElementById("to-date").value;
+      const count = (action) => crmState.plan.filter((entry) => entry.action === action).length;
+      const customers = (action) => new Set(crmState.plan.filter((entry) => entry.action === action).map((entry) => entry.caseId)).size;
+      document.getElementById("crm-summary").textContent = crmState.plan.length
+        ? `${from} 至 ${to}\n新增客戶 ${customers("create")} · 更新現有客戶 ${customers("update")} · 已記錄會議 ${count("same")}`
+        : `${from} 至 ${to} 沒有可同步的會議。`;
+
+      document.getElementById("crm-list").innerHTML = crmState.plan.map((entry) => {
+        const active = entry.action === "create" || entry.action === "update";
+        const checked = active && !crmState.unchecked[entry.key];
+        return `<label class="crm-item">
+          <input type="checkbox" data-crm-key="${escapeHtml(entry.key)}" ${checked ? "checked" : ""} ${active ? "" : "disabled"}>
+          <div>
+            <b>${escapeHtml(entry.item.company)}</b>
+            <span>${escapeHtml(entry.item.date)} ${escapeHtml(entry.time)} · ${escapeHtml(entry.sales)}</span>
+            <span><em class="${entry.action}">${escapeHtml(entry.label)}</em></span>
+          </div>
+        </label>`;
+      }).join("");
+      updateCrmSubmit();
+    }
+
+    function updateCrmSubmit() {
+      const button = document.getElementById("crm-submit");
+      const total = crmSelected().length;
+      button.disabled = crmState.busy || !total;
+      button.textContent = crmState.busy ? "正在同步..." : (total ? `確認同步 ${total} 個會議` : "沒有需要同步的會議");
+    }
+
+    function refreshCrmPlan() {
+      crmState.plan = crmState.data ? buildCrmPlan(crmState.data, crmMeetings(crmState.scope)) : [];
+      renderCrmSheet();
+    }
+
+    function crmError(message) {
+      const box = document.getElementById("crm-error");
+      box.hidden = !message;
+      box.textContent = message || "";
+    }
+
+    function closeCrmSheet() {
+      if (crmState.busy) return;
+      document.getElementById("crm-sheet").hidden = true;
+    }
+
+    async function openCrmSheet() {
+      crmState.scope = "all";
+      crmState.data = null;
+      crmState.plan = [];
+      crmState.unchecked = {};
+      crmState.done = false;
+      document.getElementById("crm-sheet").hidden = false;
+      document.getElementById("crm-link").hidden = true;
+      document.getElementById("crm-scope").innerHTML = "";
+      document.getElementById("crm-list").innerHTML = "";
+      document.getElementById("crm-submit").hidden = false;
+      document.getElementById("crm-submit").disabled = true;
+      document.getElementById("crm-submit").textContent = "確認同步";
+      document.getElementById("crm-summary").textContent = "正在讀取 CRM 資料...";
+      crmError("");
+      if (!state.demo && !state.token) {
+        document.getElementById("crm-summary").textContent = "";
+        crmError("請先登入。");
+        return;
+      }
+      try {
+        crmState.data = state.demo ? { cases: [], contacts: [], logs: [] } : await loadCrmData();
+        refreshCrmPlan();
+      } catch (err) {
+        document.getElementById("crm-summary").textContent = "";
+        crmError(err.message);
+      }
+    }
+
+    async function submitCrmSync() {
+      if (crmState.busy) return;
+      crmError("");
+      if (state.demo) {
+        closeCrmSheet();
+        setStatus("示範畫面不會寫入 CRM。");
+        return;
+      }
+      const wanted = new Set(crmSelected().map((entry) => entry.key));
+      if (!wanted.size) return;
+      crmState.busy = true;
+      updateCrmSubmit();
+      try {
+        const data = await loadCrmData();
+        const plan = buildCrmPlan(data, crmMeetings(crmState.scope));
+        const entries = plan.filter((entry) => wanted.has(entry.key) && (entry.action === "create" || entry.action === "update"));
+        const result = await applyCrmPlan(data, entries);
+        crmState.busy = false;
+        crmState.done = true;
+        document.getElementById("crm-scope").innerHTML = "";
+        document.getElementById("crm-list").innerHTML = "";
+        document.getElementById("crm-submit").hidden = true;
+        document.getElementById("crm-summary").textContent = `已同步 ${result.meetings} 個會議到 CRM。\n新增客戶 ${result.created} · 更新現有客戶 ${result.updated}`;
+        document.getElementById("crm-link").hidden = false;
+      } catch (err) {
+        crmState.busy = false;
+        try {
+          crmState.data = await loadCrmData();
+          refreshCrmPlan();
+        } catch (reloadErr) {
+          updateCrmSubmit();
+        }
+        crmError(err.message + " 可以再按一次同步，已記錄的會議不會重複。");
+      }
+    }
+
+    document.getElementById("crm-sync-btn").addEventListener("click", openCrmSheet);
+    document.getElementById("crm-close").addEventListener("click", closeCrmSheet);
+    document.getElementById("crm-submit").addEventListener("click", submitCrmSync);
+    document.getElementById("crm-sheet").addEventListener("click", (event) => {
+      if (event.target.id === "crm-sheet") closeCrmSheet();
+    });
+    document.getElementById("crm-scope").addEventListener("click", (event) => {
+      const chip = event.target.closest("[data-crm-scope]");
+      if (!chip || crmState.busy) return;
+      crmState.scope = chip.dataset.crmScope;
+      refreshCrmPlan();
+    });
+    document.getElementById("crm-list").addEventListener("change", (event) => {
+      const box = event.target.closest("[data-crm-key]");
+      if (!box) return;
+      crmState.unchecked[box.dataset.crmKey] = !box.checked;
+      updateCrmSubmit();
     });
 
     document.querySelectorAll("[data-view]").forEach((button) => {
