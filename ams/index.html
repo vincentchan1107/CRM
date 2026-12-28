@@ -1004,9 +1004,8 @@
       const timeline = document.getElementById("timeline");
 
       title.textContent = `${state.selectedDate}  ${weekdayLabel(state.selectedDate)}`;
-      subtitle.textContent = meetings.length
-        ? "點擊會議可打開詳細資料。點擊會議編號可輸入 Sales Comment。"
-        : "呢日未有會議安排。";
+      subtitle.hidden = meetings.length > 0;
+      subtitle.textContent = meetings.length ? "" : "呢日未有會議安排。";
       stats.innerHTML = `
         <span class="stat">${meetings.length} 個會議</span>
         <span class="stat">${meetings.filter((item) => item.status === "Pending").length} 個 Pending</span>
