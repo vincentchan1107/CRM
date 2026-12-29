@@ -844,6 +844,18 @@
       commentCase: null
     };
 
+    function callStatus(item) {
+      const direct = String(item.call_status || "").trim();
+      if (direct) return direct;
+      const status = String(item.status || "").trim();
+      return /^(not called|called)$/i.test(status) ? status : "";
+    }
+
+    function meetingStatus(item) {
+      const status = String(item.status || "").trim();
+      return /^(not called|called)$/i.test(status) ? "Pending" : status;
+    }
+
     function meetingKey(item) {
       return [item.id || "", item.date || "", item.time || "", item.owner || "", item.company || ""].join("|");
     }
@@ -1033,11 +1045,13 @@
             <div class="meeting-detail" ${open ? "" : "hidden"}>
               <div class="badges">
                 <span class="badge case">${escapeHtml(item.type || "Appointment")}</span>
-                <span class="badge pending">${escapeHtml(item.status || "")}</span>
+                <span class="badge pending">${escapeHtml(meetingStatus(item))}</span>
+                ${callStatus(item) ? `<span class="badge">${escapeHtml(callStatus(item))}</span>` : ""}
               </div>
               <div class="meta">
                 <div class="contact-grid">
-                  <div><small>STATUS</small><b>${escapeHtml(item.status || "未有 Status")}</b></div>
+                  <div><small>STATUS</small><b>${escapeHtml(meetingStatus(item) || "未有 Status")}</b></div>
+                  ${callStatus(item) ? `<div><small>CALL</small><b>${escapeHtml(callStatus(item))}</b></div>` : ""}
                   <div><small>CONTACT</small><b>${escapeHtml(item.contact || "未有聯絡人")}</b></div>
                   <div><small>TEL</small>${(item.tel || item.phone) ? `<a href="tel:${escapeHtml(item.tel || item.phone)}">${escapeHtml(item.tel || item.phone)}</a>` : "<b>未有 Tel</b>"}</div>
                   <div><small>MOBILE</small>${item.mobile ? `<a href="tel:${escapeHtml(item.mobile)}">${escapeHtml(item.mobile)}</a>` : "<b>未有 Mobile</b>"}</div>
